@@ -52,5 +52,9 @@ async function ir() {
   nav.classList.remove('oculto');
   addEventListener('hashchange', ir);
   ir();
-  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    // Si llega una versión nueva, recargar una vez para no mezclar archivos viejos y nuevos (no en Informes, para no cortar una lectura).
+    if (navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => { if (!location.hash.startsWith('#/informes')) location.reload(); }, { once: true });
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
 })();
