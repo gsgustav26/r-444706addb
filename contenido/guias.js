@@ -71,6 +71,21 @@ export const GUIAS = [
       { lista: ['**Sintomático respiratorio (SR):** tos con flema por más de 15 días.', '**Meta:** SR esperados = 4 % de las primeras consultas en mayores de 15 años.', 'Anota cada SR en el **Libro de Registro de Sintomáticos Respiratorios**; SR examinado = al menos una baciloscopia.', 'Xpert (PCR) como primera prueba en grupos vulnerables.', 'TB sensible: **2HRZE/4HR**, 5 días por semana, **100 % de las dosis directamente observadas**.', 'Estudia a los contactos del hogar.'] },
       { fuentes: ['https://www.salud.gob.ec/wp-content/uploads/2018/03/GP_Tuberculosis-1.pdf', 'https://www.salud.gob.ec/estrategia-integral-del-gobierno-del-nuevo-ecuador-fortalece-el-diagnostico-oportuno-y-tratamiento-de-la-tuberculosis/'] }] },
 
+  { id: 'referencia', ico: 'ambulance', color: 'coral', titulo: 'Referencia (formulario 053)', resumen: 'Cómo llenarla bien, plantilla del resumen y errores que evitar.', tags: ['medicina', 'enfermería', 'embarazo'],
+    cuerpo: [
+      { aviso: 'Toda referencia a otro establecimiento va en el **formulario 053** (Subsistema de Referencia, Derivación, Contrarreferencia y Referencia Inversa del MSP). Verifica las casillas con el formulario vigente de tu unidad.', tipo: 'info' },
+      { t: 'Antes de llenar' },
+      { lista: ['En una emergencia, **primero estabiliza** y llama al **ECU 911**; el formulario se llena mientras llega el traslado.', 'Llama al establecimiento que recibe y anota **la hora y el nombre** de quien te contestó.', 'Embarazadas: registra el **Score MAMÁ** y la clave activada.'] },
+      { t: 'Qué debe llevar' },
+      { lista: ['**Datos del paciente** completos: nombres, cédula, edad, dirección y un teléfono.', '**Establecimiento que envía y que recibe**, servicio y especialidad.', '**Motivo de la referencia** marcado (por ejemplo, capacidad resolutiva limitada o falta del profesional).',
+        '**Resumen del cuadro clínico** (usa la plantilla de abajo).', '**Hallazgos relevantes** de exámenes y procedimientos, con su resultado.', '**Diagnóstico con código CIE-10**, marcado como presuntivo o definitivo.', 'Tu **nombre, código, firma y sello**.'], num: true, pasos: true },
+      { t: 'Plantilla del resumen del cuadro clínico' },
+      { lista: ['Edad, sexo y, si aplica, semanas de embarazo.', 'Motivo de consulta y tiempo de evolución.', 'Antecedentes que importan: alergias, enfermedades crónicas, medicación.', 'Signos vitales **con hora**: presión, frecuencia cardiaca y respiratoria, temperatura, saturación (y glucosa si aplica).',
+        'Lo positivo del examen físico.', 'Lo que hiciste: cada medicamento con **dosis, vía y hora**, y procedimientos.', 'Cómo sale: estable o inestable, con vía, oxígeno o sonda, y quién acompaña.'] },
+      { t: 'Errores que más se repiten' },
+      { lista: ['Letra que no se entiende o abreviaturas propias.', 'Diagnóstico sin código CIE-10.', 'Tratamiento sin dosis ni hora.', 'Sin firma o sin sello.', 'No quedarse con copia.'] },
+      { aviso: '**Protégete:** guarda una copia o una foto del formulario en la historia clínica y anota a qué hora salió el paciente. Pide que te devuelvan la **contrarreferencia** para hacer el seguimiento.', tipo: 'ojo' }] },
+
   { id: 'vigilancia', ico: 'siren', color: 'coral', titulo: 'Vigilancia (SIVE-Alerta)', resumen: 'Qué notificar en 24 horas y qué cada semana. EPI-1.', tags: ['medicina', 'todos'],
     cuerpo: [
       { lista: ['Formulario **EPI-1 individual** (3 copias: epidemiología, laboratorio, historia clínica).', 'Notificación **inmediata (24 h)** o **semanal**; individual, agrupada y negativa.'] },

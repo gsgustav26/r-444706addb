@@ -7,6 +7,8 @@ import { n, pc, tit, min, lista, desc, p, neg, h1, h2, leyenda, fuente, tabla, i
 
 const sum = (a) => a.reduce((x, y) => x + y, 0);
 const r2 = (x) => x.toFixed(2).replace('.', ',');
+/** Eventos de notificación obligatoria que se buscan por CIE-10 (también los usa la sala situacional) */
+export const NOT = [['COVID-19', /^U07/], ['Dengue', /^A9[017]/], ['Chagas', /^B57/], ['Leishmaniasis', /^B55/], ['Tuberculosis', /^A1[5-9]/], ['VIH', /^(B2[0-4]|Z21)/], ['Malaria', /^B5[0-4]/]];
 
 export async function informeAsis(d, filas, { anio, pob }) {
   const v = (c, i) => d.cols[c].dic[d.cols[c].ids[i]];
@@ -88,7 +90,6 @@ export async function informeAsis(d, filas, { anio, pob }) {
 
   // ---- indicadores ----
   const U = (f) => new Set(filas.filter(f).map((i) => v('PCTE_IDE', i))).size;
-  const NOT = [['COVID-19', /^U07/], ['Dengue', /^A9[017]/], ['Chagas', /^B57/], ['Leishmaniasis', /^B55/], ['Tuberculosis', /^A1[5-9]/], ['VIH', /^(B2[0-4]|Z21)/], ['Malaria', /^B5[0-4]/]];
   const fn = [['Evento', 'Pacientes', 'Tasa x 1000'], ...NOT.map(([e, re]) => { const c = U((i) => re.test(CIE(i))); return [e, String(c), tasa(c)]; })];
   const conCasos = fn.slice(1).filter((f) => f[1] !== '0');
   kids.push(h1('Eventos de notificación obligatoria'), T_('Casos de eventos epidemiológicos de importancia'), tabla(fn, [2, 1, 1], ['h', ...NOT.map(() => 'd')]), fuente(FUENTE),

@@ -1,6 +1,6 @@
 // Guarda la app en el aparato para que funcione sin internet. No guarda ni envía datos de pacientes.
-const VERSION = 'ruri-v3';
-const ARCHIVOS = ['./', 'index.html', 'estilo.css', 'app.js', 'ui.js', 'motor.js', 'trabajador.js', 'lector.js', 'calculo.js', 'texto.js', 'iconos.js', 'fuentes/inter.woff2', 'fuentes/jakarta.woff2', 'informe.js', 'asis.js', 'graficos.js',
+const VERSION = 'ruri-v6';
+const ARCHIVOS = ['./', 'index.html', 'estilo.css', 'app.js', 'ui.js', 'motor.js', 'trabajador.js', 'lector.js', 'calculo.js', 'texto.js', 'iconos.js', 'fuentes/inter.woff2', 'fuentes/jakarta.woff2', 'informe.js', 'zscore.js', 'contenido/oms.js', 'asis.js', 'sala.js', 'graficos.js', 'oficios.js', 'vistas/respaldo.js',
   'vendor/fflate.js', 'vendor/docx.js', 'vistas/inicio.js', 'vistas/informes.js', 'vistas/guias.js', 'vistas/calculadoras.js', 'vistas/tramites.js', 'vistas/ayuda.js', 'vistas/lista.js',
   'contenido/guias.js', 'contenido/tramites.js', 'contenido/ayuda.js', 'contenido/calculadoras.js', 'manifest.webmanifest', 'icono.svg', 'icono-192.png', 'icono-512.png'];
 

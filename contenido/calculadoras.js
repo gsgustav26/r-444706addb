@@ -1,5 +1,6 @@
 // Calculadoras clínicas. Fórmulas y cortes de fuentes oficiales (MSP 2025/OMS 2024) o del artículo original.
 // Cada resultado: { valor, unidad?, texto, nivel: 'ok'|'ojo'|'alerta', pos (0..1 para el medidor), detalle? }
+import { evaluar } from '../zscore.js';
 const r1 = (x, d = 1) => Number(x).toFixed(d).replace('.', ',');
 const N = (resultado) => resultado;
 const SN = [['No', 0], ['Sí', 1]];
@@ -24,7 +25,7 @@ export const CALCULADORAS = [
       { pre: 'Saturación de O₂ (%)', ops: [['≤88', 3], ['89 – 90', 2], ['91 – 93', 1], ['≥94', 0]], def: 3 },
       { pre: 'Oxigenoterapia', ops: [['Aire ambiente', 0], ['Catéter nasal', 2], ['Mascarilla o superior', 3]], def: 0 },
       { pre: 'Estado de conciencia', ops: [['Alerta', 0], ['Responde a la voz', 1], ['Responde al dolor', 2], ['No responde', 3]], def: 0 },
-      { pre: 'Gasto urinario (mL/h)', ops: [['No cuantificable (ambulatoria o sin sonda)', 0], ['11 – 30', 2], ['≤10', 3]], def: 0 }],
+      { pre: 'Gasto urinario (mL/h)', ops: [['No cuantificable (ambulatoria o sin sonda)', 0], ['>30 (medido con sonda)', 0], ['11 – 30', 2], ['≤10', 3]], def: 0 }],
     interpretar: (t, pts) => {
       const tres = pts.some((p) => p === 3);
       if (t >= 5 || tres) return N({ valor: t, texto: `${tres && t < 5 ? 'Una variable con 3 puntos. ' : ''}Repetir cada 30 min. Médico en ≤15 min. Activar clave (roja, azul o amarilla). Si no revierte en 30 min, referir acompañada (formulario 053) y activar cadena de llamadas.`, nivel: 'alerta', pos: 1 });
@@ -36,10 +37,11 @@ export const CALCULADORAS = [
 
   { id: 'fpp', cat: 'materno', titulo: 'Edad gestacional y FPP', sub: 'Por FUM (Naegele) o por longitud cráneo-caudal', tipo: 'formula', destacada: true,
     fuente: 'GPC Control prenatal MSP 2015 (FPP por FUM); Robinson y Fleming 1975 (LCC)', url: 'https://www.salud.gob.ec/wp-content/uploads/2014/05/GPC-CPN-final-mayo-2016-DNN.pdf',
-    campos: [{ id: 'fum', label: 'Fecha de última menstruación (FUM)', tipo: 'fecha' }, { id: 'lcc', label: 'Opcional: LCC en ecografía (mm, 11–14 sem)', tipo: 'num', min: 3, max: 90, opcional: true }],
+    campos: [{ id: 'fum', label: 'Fecha de última menstruación (FUM)', tipo: 'fecha' }, { id: 'lcc', label: 'Opcional: LCC en ecografía (mm, 11–14 sem)', tipo: 'num', min: 3, max: 90, opcional: true },
+      { id: 'feco', label: 'Fecha de esa ecografía (si la dejas vacía, hoy)', tipo: 'fecha', opcional: true }],
     calcular: (v) => {
       const DIA = 864e5, hoy = new Date(); hoy.setHours(0, 0, 0, 0);
-      if (v.lcc) { const d = 8.052 * Math.sqrt(v.lcc) + 23.73; return N({ valor: `${Math.floor(d / 7)} s ${Math.round(d % 7)} d`, texto: `Edad gestacional por LCC. FPP por ecografía: ${new Date(hoy.getTime() + (280 - d) * DIA).toLocaleDateString('es-EC', { day: 'numeric', month: 'long', year: 'numeric' })}. Si difiere de la FUM más de 5–7 días en el primer trimestre, usa la ecografía.`, nivel: 'ok', pos: Math.min(1, d / 280) }); }
+      if (v.lcc) { const eco = v.feco ? new Date(v.feco + 'T00:00:00') : hoy, d = Math.round(8.052 * Math.sqrt(v.lcc) + 23.73); return N({ valor: `${Math.floor(d / 7)} s ${d % 7} d`, texto: `Edad gestacional por LCC el día de la ecografía${v.feco ? ` (hoy: ${(() => { const h = d + Math.round((hoy - eco) / DIA); return `${Math.floor(h / 7)} s ${h % 7} d`; })()})` : ''}. FPP por ecografía: ${new Date(eco.getTime() + (280 - d) * DIA).toLocaleDateString('es-EC', { day: 'numeric', month: 'long', year: 'numeric' })}. Si difiere de la FUM más de 5–7 días en el primer trimestre, usa la ecografía.`, nivel: 'ok', pos: Math.min(1, d / 280) }); }
       if (!v.fum) return null;
       const fum = new Date(v.fum + 'T00:00:00'), dias = Math.round((hoy - fum) / DIA);
       if (dias < 0 || dias > 320) return N({ valor: '—', texto: 'Revisa la fecha: debe estar entre hoy y hace 45 semanas.', nivel: 'ojo', pos: 0 });
@@ -63,13 +65,13 @@ export const CALCULADORAS = [
       { id: 'fuma', label: 'Fuma (adultos)', tipo: 'sel', ops: [['0', 'No'], ['0.3', '<10 cigarrillos/día o no sabe'], ['0.5', '10–19 al día'], ['0.6', '20 o más al día']] }],
     calcular: (v) => {
       if (!v.hb || v.alt == null || v.alt === '') return null;
-      const F = [[500, 0], [1000, 0.4], [1500, 0.8], [2000, 1.1], [2500, 1.4], [3000, 1.8], [3500, 2.1], [4000, 2.5], [4500, 2.9], [5000, 3.0]];
+      const F = [[500, 0], [1000, 0.4], [1500, 0.8], [2000, 1.1], [2500, 1.4], [3000, 1.8], [3500, 2.1], [4000, 2.5], [4500, 2.9], [5000, 3.3]];
       const f = F.find(([lim]) => v.alt < lim)[1], aj = v.hb - f - Number(v.fuma || 0);
       const C = { n623: [10.5, 9.5, 7], n2459: [11, 10, 7], n511: [11.5, 11, 8], a1214: [12, 11, 8], mujer: [12, 11, 8], hombre: [13, 11, 8], g1: [11, 10, 7], g2: [10.5, 9.5, 7], g3: [11, 10, 7] }[v.grupo || 'n623'];
       const [sin, leve, mod] = C;
       const cl = aj >= sin ? ['Sin anemia', 'ok'] : aj >= leve ? ['Anemia leve', 'ojo'] : aj >= mod ? ['Anemia moderada', 'alerta'] : ['Anemia grave: referir', 'alerta'];
       return N({ valor: `${r1(aj)} g/dL`, texto: `**${cl[0]}.** Hb ajustada = ${r1(v.hb)} − ${r1(f)} por altura${Number(v.fuma) ? ` − ${r1(Number(v.fuma))} por tabaco` : ''}. Corte sin anemia para este grupo: ≥${r1(sin)}.`, nivel: cl[1], pos: Math.max(0, Math.min(1, (sin + 1 - aj) / 6)) });
-    }, nota: 'El texto del manual dice ajustar «sobre 1.000 msnm», pero su tabla ajusta desde 500 m; la app usa la tabla. Recién nacidos: usar los cortes específicos del manual.' },
+    }, nota: 'El texto del manual dice ajustar «sobre 1.000 msnm», pero su tabla ajusta desde 500 m; la app usa la tabla. Entre 4.500 y 4.999 m el manual pone 3,0, pero la tabla de la OMS 2024 que cita dice 3,3: la app usa 3,3. Recién nacidos: usar los cortes específicos del manual.' },
 
   { id: 'dosis', cat: 'nino', titulo: 'Dosis pediátricas', sub: 'Paracetamol, amoxicilina, albendazol, vitamina A, hierro', tipo: 'formula', destacada: true,
     fuente: 'AIEPI clínico MSP (actualización 2017) y Manual de Micronutrientes MSP 2025', url: 'https://www.salud.gob.ec/wp-content/uploads/2026/03/002-norma_atencion_integralde_enfermedades_prevalentes_de_lainfancia.pdf',
@@ -80,8 +82,8 @@ export const CALCULADORAS = [
       const mg = (x) => `${Math.round(x)} mg`;
       switch (v.farm) {
         case 'para': return N({ valor: `${mg(10 * p)} – ${mg(15 * p)}`, texto: `Por dosis, cada 4–6 h, **máximo 4 dosis al día**. Gotas 100 mg/mL: ${r1(10 * p / 100)}–${r1(15 * p / 100)} mL · Jarabe 160 mg/5 mL: ${r1(10 * p / 32)}–${r1(15 * p / 32)} mL.`, nivel: 'ok', pos: 0.3 });
-        case 'amox90': return N({ valor: `${mg(40 * p)} – ${mg(45 * p)}`, texto: `Cada 12 h (80–90 mg/kg/día). Neumonía con tiraje 5 días; solo respiración rápida 3 días; otitis 5–10 días. Alergia comprobada: azitromicina 10 mg/kg/día por 3 días.`, nivel: 'ok', pos: 0.3 });
-        case 'amox50': return N({ valor: mg(25 * p), texto: 'Cada 12 h (50 mg/kg/día) por 6 días. Alergia comprobada: azitromicina 20 mg/kg/día por 3 días.', nivel: 'ok', pos: 0.3 });
+        case 'amox90': return N({ valor: 40 * p >= 2000 ? '2000 mg (máximo)' : `${mg(40 * p)} – ${mg(Math.min(45 * p, 2000))}`, texto: `Cada 12 h (80–90 mg/kg/día; máximo 2 g por toma, 4 g al día). Neumonía con tiraje 5 días; solo respiración rápida 3 días; otitis 5–10 días. Alergia comprobada: azitromicina 10 mg/kg/día por 3 días.`, nivel: 'ok', pos: 0.3 });
+        case 'amox50': return N({ valor: mg(Math.min(25 * p, 500)), texto: 'Cada 12 h (50 mg/kg/día; máximo 1 g al día) por 6 días. Alergia comprobada: azitromicina 20 mg/kg/día por 3 días.', nivel: 'ok', pos: 0.3 });
         case 'albe': if (m == null || m === '') return null;
           return m < 12 ? N({ valor: 'No indicado', texto: 'Solo desde los 12 meses.', nivel: 'ojo', pos: 0.5 }) : N({ valor: m < 24 ? '200 mg' : '400 mg', texto: 'Dosis única, si hay parásitos en la zona y no recibió dosis en los últimos 12 meses.', nivel: 'ok', pos: 0.3 });
         case 'vita': if (m == null || m === '') return null;
@@ -109,11 +111,38 @@ export const CALCULADORAS = [
     calcular: (v) => { const p = v.peso; if (!p) return null; const dia = p <= 10 ? 100 * p : p <= 20 ? 1000 + 50 * (p - 10) : 1500 + 20 * (p - 20);
       return N({ valor: `${Math.round(dia)} mL/día`, texto: `≈ ${r1(dia / 24)} mL/h (regla 4-2-1). Usa soluciones isotónicas (AAP 2018).`, nivel: 'ok', pos: 0.3 }); } },
 
+  { id: 'zscore', cat: 'nino', titulo: 'Crecimiento OMS (puntaje Z)', sub: 'Peso, talla, peso/talla e IMC de 0 a 5 años', tipo: 'formula', destacada: true,
+    fuente: 'Patrones de crecimiento infantil OMS 2006, tablas oficiales del programa anthro de la OMS (método LMS)', url: 'https://www.who.int/tools/child-growth-standards/standards',
+    campos: [{ id: 'sexo', label: 'Sexo', tipo: 'sel', ops: [['1', 'Niño'], ['2', 'Niña']] }, { id: 'nac', label: 'Fecha de nacimiento', tipo: 'fecha' },
+      { id: 'med', label: 'Fecha de la medición (si la dejas vacía, hoy)', tipo: 'fecha', opcional: true },
+      { id: 'peso', label: 'Peso (kg)', tipo: 'num', min: 0.5, max: 40 }, { id: 'talla', label: 'Longitud o talla (cm)', tipo: 'num', min: 40, max: 130 },
+      { id: 'como', label: 'Cómo la mediste', tipo: 'sel', ops: [['acostado', 'Acostado (longitud)'], ['pie', 'De pie (talla)']] }],
+    calcular: (v) => {
+      if (!v.sexo || !v.nac || (!v.peso && !v.talla)) return null;
+      const med = v.med ? new Date(v.med + 'T12:00') : new Date(), dias = Math.round((med - new Date(v.nac + 'T12:00')) / 864e5);
+      if (dias < 0) return N({ valor: '—', texto: 'La fecha de nacimiento es posterior a la medición.', nivel: 'ojo', pos: 0.5 });
+      if (dias > 1826) return N({ valor: '—', texto: 'Esta calculadora cubre de 0 a 5 años (patrones OMS 2006). Para mayores de 5 años usa el IMC para la edad de la referencia OMS 2007.', nivel: 'ojo', pos: 0.5 });
+      const r = evaluar({ sexo: v.sexo, dias, peso: v.peso, talla: v.talla, acostado: v.como ? v.como === 'acostado' : undefined });
+      const peso = (z) => z < -3 ? ['emaciación severa (desnutrición aguda severa)', 'alerta'] : z < -2 ? ['emaciación (desnutrición aguda moderada)', 'alerta'] : z > 3 ? ['obesidad', 'alerta'] : z > 2 ? ['sobrepeso', 'ojo'] : z > 1 ? ['riesgo de sobrepeso', 'ojo'] : ['normal', 'ok'];
+      const C = {
+        te: ['Talla para la edad', (z) => z < -3 ? ['baja talla severa (desnutrición crónica)', 'alerta'] : z < -2 ? ['baja talla (desnutrición crónica)', 'alerta'] : z > 3 ? ['muy alto para la edad', 'ojo'] : ['normal', 'ok']],
+        pe: ['Peso para la edad', (z) => z < -3 ? ['bajo peso severo', 'alerta'] : z < -2 ? ['bajo peso', 'alerta'] : z > 1 ? ['revisa peso para la talla', 'ojo'] : ['normal', 'ok']],
+        pt: [dias < 731 ? 'Peso para la longitud' : 'Peso para la talla', peso], ie: ['IMC para la edad', peso] };
+      const filas = Object.entries(C).filter(([k]) => r[k] != null && isFinite(r[k])).map(([k, [nom, f]]) => ({ k, nom, z: r[k], c: f(r[k]) }));
+      if (!filas.length) return null;
+      const orden = { alerta: 2, ojo: 1, ok: 0 }, peor = filas.filter((x) => x.k !== 'ie' || r.pt == null).sort((a, b) => orden[b.c[1]] - orden[a.c[1]] || Math.abs(b.z) - Math.abs(a.z))[0];
+      const z = (x) => (x > 0 ? '+' : '') + r1(x, 2), meses = dias / 30.4375;
+      const edad = meses < 24 ? `${r1(meses)} meses` : `${Math.floor(meses / 12)} años ${Math.floor(meses % 12)} meses`;
+      const corr = v.talla && Math.abs(r.talla - v.talla) > 0.01 ? ` Se usó ${r1(r.talla)} cm (la OMS corrige 0,7 cm según la posición de la medida).` : '';
+      return N({ valor: `${z(peor.z)} Z`, nivel: peor.c[1], pos: Math.min(1, Math.max(0, (peor.z + 4) / 8)),
+        texto: `**${peor.nom}: ${peor.c[0]}.** Edad: ${edad} (${dias} días). ` + filas.map((x) => `**${x.nom}:** ${z(x.z)} · ${x.c[0]}.`).join(' ') + corr });
+    }, nota: 'Mide en kg con un decimal y en cm con un decimal. Menores de 2 años se miden acostados. Confirma siempre con la curva del carné y tu criterio clínico; ante desnutrición aguda severa, sigue el protocolo del MSP.' },
+
   { id: 'apgar', cat: 'nino', titulo: 'APGAR', sub: 'Al minuto 1 y 5', tipo: 'puntaje', fuente: 'Apgar 1953; interpretación AAP/ACOG 2015',
     items: [{ pre: 'Frecuencia cardiaca', ops: [['Ausente', 0], ['<100 lpm', 1], ['≥100 lpm', 2]] }, { pre: 'Esfuerzo respiratorio', ops: [['Ausente', 0], ['Lento, irregular', 1], ['Bueno, llanto', 2]] },
       { pre: 'Tono muscular', ops: [['Flácido', 0], ['Alguna flexión', 1], ['Movimiento activo', 2]] }, { pre: 'Reflejos (respuesta a estímulo)', ops: [['Sin respuesta', 0], ['Mueca', 1], ['Llanto, tos o estornudo', 2]] },
       { pre: 'Color', ops: [['Azul o pálido', 0], ['Cuerpo rosado, extremidades azules', 1], ['Completamente rosado', 2]] }],
-    interpretar: (t) => t >= 7 ? N({ valor: t, texto: 'Tranquilizador (7–10).', nivel: 'ok', pos: 0.1 }) : t >= 4 ? N({ valor: t, texto: 'Moderadamente anormal (4–6).', nivel: 'ojo', pos: 0.55 }) : N({ valor: t, texto: 'Bajo (0–3): reanimación neonatal.', nivel: 'alerta', pos: 0.95 }) },
+    interpretar: (t) => t >= 7 ? N({ valor: t, texto: 'Tranquilizador (7–10).', nivel: 'ok', pos: 0.1 }) : t >= 4 ? N({ valor: t, texto: 'Moderadamente anormal (4–6).', nivel: 'ojo', pos: 0.55 }) : N({ valor: t, texto: 'Bajo (0–3). La reanimación no se decide por el Apgar sino por la respiración y la frecuencia cardiaca, y empieza antes del minuto 1 (AAP/ACOG 2015).', nivel: 'alerta', pos: 0.95 }) },
 
   { id: 'silverman', cat: 'nino', titulo: 'Silverman-Andersen', sub: 'Dificultad respiratoria del recién nacido', tipo: 'puntaje', fuente: 'Silverman y Andersen, Pediatrics 1956;17:1',
     items: [{ pre: 'Movimiento tóraco-abdominal', ops: [['Rítmico y regular', 0], ['Tórax inmóvil, abdomen en movimiento', 1], ['Disociación tóraco-abdominal', 2]] },
@@ -131,7 +160,7 @@ export const CALCULADORAS = [
     nota: 'No usar en menores de 19 años (usar IMC para la edad de la OMS).' },
 
   { id: 'findrisc', cat: 'adulto', titulo: 'FINDRISC', sub: 'Riesgo de diabetes tipo 2 a 10 años', tipo: 'puntaje', destacada: true,
-    fuente: 'GPC Diabetes mellitus tipo 2 MSP 2017, anexo 2; Lindström y Tuomilehto 2003', url: 'https://www.salud.gob.ec/wp-content/uploads/2019/02/GPC_diabetes_mellitus_2017.pdf',
+    fuente: 'FINDRISC © Lindström J, Tuomilehto J (Diabetes Care 2003); Asociación Finlandesa de Diabetes / THL. Recomendado por la GPC Diabetes mellitus tipo 2 del MSP (2017)', url: 'https://www.salud.gob.ec/wp-content/uploads/2019/02/GPC_diabetes_mellitus_2017.pdf',
     items: [{ pre: 'Edad', ops: [['<45 años', 0], ['45–54', 2], ['55–64', 3], ['>64', 4]] }, { pre: 'IMC', ops: [['<25', 0], ['25–30', 1], ['>30', 3]] },
       { pre: 'Perímetro de cintura', ops: [['Hombre <94 · Mujer <80 cm', 0], ['Hombre 94–102 · Mujer 80–88 cm', 3], ['Hombre >102 · Mujer >88 cm', 4]] },
       { pre: '¿Actividad física ≥30 min diarios?', ops: [['Sí', 0], ['No', 2]] }, { pre: '¿Come verduras, frutas o cereales todos los días?', ops: [['Sí', 0], ['No todos los días', 1]] },
@@ -140,7 +169,7 @@ export const CALCULADORAS = [
     interpretar: (t) => {
       const c = t < 7 ? ['Riesgo bajo (1 de cada 100)', 'ok'] : t < 12 ? ['Riesgo ligeramente elevado (1 de 25)', 'ojo'] : t < 15 ? ['Riesgo moderado (1 de 6)', 'ojo'] : t <= 20 ? ['Riesgo alto (1 de 3)', 'alerta'] : ['Riesgo muy alto (1 de 2)', 'alerta'];
       return N({ valor: t, texto: `**${c[0]}.** ${t > 12 ? 'El MSP indica glucemia venosa en ayunas (puntaje mayor a 12).' : t === 12 ? 'Puntaje en el límite: el MSP pide glucemia si es «mayor a 12»; valora clínicamente.' : 'Promoción de hábitos saludables.'}`, nivel: c[1], pos: t / 26 });
-    } },
+    }, nota: 'Herramienta de tamizaje, no diagnóstica. Preguntas resumidas con nuestras palabras; puntos y cortes del artículo original.' },
 
   { id: 'tfg', cat: 'adulto', titulo: 'Función renal (TFG)', sub: 'CKD-EPI 2021 y Cockcroft-Gault', tipo: 'formula', fuente: 'Inker et al., NEJM 2021;385:1737 (CKD-EPI 2021); Cockcroft y Gault, Nephron 1976',
     campos: [{ id: 'cr', label: 'Creatinina sérica (mg/dL)', tipo: 'num', min: 0.1, max: 20 }, { id: 'edad', label: 'Edad (años)', tipo: 'num', min: 18, max: 110 },
@@ -159,7 +188,7 @@ export const CALCULADORAS = [
     nota: 'Aplica la escala oficial en papel y escribe aquí el total. Por derechos de autor, la app no reproduce las preguntas.' },
   { id: 'lawton', cat: 'adulto', titulo: 'Lawton-Brody', sub: 'Interpreta el puntaje de actividades instrumentales', tipo: 'formula', fuente: 'Lawton y Brody, Gerontologist 1969;9:179',
     campos: [{ id: 'tot', label: 'Puntaje total obtenido (0–8)', tipo: 'num', min: 0, max: 8 }],
-    calcular: (v) => { const t = v.tot; if (t == null || t < 0 || t > 8) return null; return { valor: `${t}/8`, texto: 'Más puntaje = más independencia. No tiene puntos de corte oficiales; compara en el tiempo.', nivel: t >= 6 ? 'ok' : t >= 3 ? 'ojo' : 'alerta', pos: 1 - t / 8 }; },
+    calcular: (v) => { const t = v.tot; if (t == null || t < 0 || t > 8) return null; return { valor: `${t}/8`, texto: 'Más puntaje = más independencia. No tiene puntos de corte oficiales; compara en el tiempo. En el original de 1969 los hombres se puntuaban sobre 5 (0–5); hoy se usa 0–8 para ambos.', nivel: t >= 6 ? 'ok' : t >= 3 ? 'ojo' : 'alerta', pos: 1 - t / 8 }; },
     nota: 'Aplica la escala oficial en papel y escribe aquí el total. Por derechos de autor, la app no reproduce las preguntas.' },
   // ---------------- SALUD MENTAL ----------------
   { id: 'phq9', cat: 'mental', titulo: 'PHQ-9', sub: 'Tamizaje de depresión', tipo: 'puntaje', fuente: 'Kroenke et al., J Gen Intern Med 2001;16:606 · PHQ-9 © Pfizer Inc., uso libre sin permiso',
@@ -174,7 +203,7 @@ export const CALCULADORAS = [
     interpretar: (t) => { const c = t < 5 ? ['mínima', 'ok'] : t < 10 ? ['leve', 'ojo'] : t < 15 ? ['moderada', 'alerta'] : ['grave', 'alerta'];
       return N({ valor: t, texto: `Ansiedad **${c[0]}**.${t >= 10 ? ' Puntaje ≥10: justifica evaluación clínica.' : ''}`, nivel: c[1], pos: t / 21 }); } },
 
-  { id: 'auditc', cat: 'mental', titulo: 'AUDIT-C', sub: 'Interpreta el puntaje de consumo de alcohol', tipo: 'formula', fuente: 'Bush et al., Arch Intern Med 1998;158:1789 (AUDIT © OMS)',
+  { id: 'auditc', cat: 'mental', titulo: 'AUDIT-C', sub: 'Interpreta el puntaje de consumo de alcohol', tipo: 'formula', fuente: 'Bush et al., Arch Intern Med 1998;158:1789; cortes por sexo: Bradley et al., Alcohol Clin Exp Res 2007;31:1208 (AUDIT © OMS)',
     campos: [{ id: 'tot', label: 'Puntaje total obtenido (0–12)', tipo: 'num', min: 0, max: 12 }, { id: 'sexo', label: 'Sexo', tipo: 'sel', ops: [['M', 'Mujer'], ['H', 'Hombre']] }],
     calcular: (v) => { const t = v.tot; if (t == null || t < 0 || t > 12) return null; if (!v.sexo) return null; const hombre = v.sexo === 'H', pos = hombre ? t >= 4 : t >= 3; return { valor: t, texto: pos ? `**Positivo** (corte ${hombre ? '≥4 en hombres' : '≥3 en mujeres'}): aplicar AUDIT completo e intervención breve.` : 'Negativo.', nivel: pos ? 'alerta' : 'ok', pos: t / 12 }; },
     nota: 'Aplica la escala oficial en papel y escribe aquí el total. Por derechos de autor, la app no reproduce las preguntas.' },
@@ -189,9 +218,10 @@ export const CALCULADORAS = [
     interpretar: (t) => t >= 13 ? N({ valor: t, texto: 'Leve (13–15).', nivel: 'ok', pos: (15 - t) / 12 }) : t >= 9 ? N({ valor: t, texto: 'Moderado (9–12).', nivel: 'ojo', pos: (15 - t) / 12 }) : N({ valor: t, texto: '**Grave (≤8):** proteger vía aérea y referir.', nivel: 'alerta', pos: (15 - t) / 12 }) },
 
   { id: 'curb65', cat: 'urgencias', titulo: 'CURB-65 / CRB-65', sub: 'Gravedad de la neumonía', tipo: 'puntaje', fuente: 'Lim et al., Thorax 2003;58:377',
-    items: [{ pre: 'Confusión', ops: SN }, { pre: 'Urea >42 mg/dL (BUN >19) · deja «No» si no tienes laboratorio', ops: SN }, { pre: 'Frecuencia respiratoria ≥30', ops: SN }, { pre: 'PAS <90 o PAD ≤60 mmHg', ops: SN }, { pre: 'Edad ≥65 años', ops: SN }],
-    interpretar: (t) => t <= 1 ? N({ valor: t, texto: 'Bajo riesgo: manejo ambulatorio.', nivel: 'ok', pos: 0.1 }) : t === 2 ? N({ valor: t, texto: 'Riesgo intermedio: considerar hospitalización.', nivel: 'ojo', pos: 0.5 }) : N({ valor: t, texto: '**Grave:** referir para hospitalización.', nivel: 'alerta', pos: 0.95 }),
-    nota: 'Sin urea, el CRB-65 (los otros 4 criterios) sirve en primer nivel.' },
+    items: [{ pre: 'Confusión', ops: SN }, { pre: 'Urea >42 mg/dL (BUN >19)', ops: [['No', 0], ['Sí', 1], ['No tengo laboratorio (usar CRB-65)', 0]] }, { pre: 'Frecuencia respiratoria ≥30', ops: SN }, { pre: 'PAS <90 o PAD ≤60 mmHg', ops: SN }, { pre: 'Edad ≥65 años', ops: SN }],
+    interpretar: (t, pts, sel) => sel[1] === 2 ? (t === 0 ? N({ valor: t, texto: '**CRB-65** bajo riesgo: manejo ambulatorio.', nivel: 'ok', pos: 0.1 }) : t <= 2 ? N({ valor: t, texto: '**CRB-65** riesgo intermedio: considera referir u hospitalizar.', nivel: 'ojo', pos: 0.5 }) : N({ valor: t, texto: '**CRB-65** alto riesgo: referir urgente.', nivel: 'alerta', pos: 0.95 }))
+      : t <= 1 ? N({ valor: t, texto: 'Bajo riesgo: manejo ambulatorio.', nivel: 'ok', pos: 0.1 }) : t === 2 ? N({ valor: t, texto: 'Riesgo intermedio: considerar hospitalización.', nivel: 'ojo', pos: 0.5 }) : N({ valor: t, texto: '**Grave:** referir para hospitalización.', nivel: 'alerta', pos: 0.95 }),
+    nota: 'Sin laboratorio, marca «No tengo laboratorio»: la app usa el CRB-65, que tiene otros cortes (con 1 punto ya se considera referir).' },
 
   { id: 'centor', cat: 'urgencias', titulo: 'Centor / McIsaac', sub: 'Faringitis estreptocócica', tipo: 'puntaje', fuente: 'McIsaac et al., CMAJ 1998;158:75',
     items: [{ pre: 'Exudado o hipertrofia amigdalar', ops: SN }, { pre: 'Adenopatía cervical anterior dolorosa', ops: SN }, { pre: 'Temperatura >38 °C', ops: SN }, { pre: 'Ausencia de tos', ops: SN },

@@ -67,27 +67,33 @@ async function resumen() {
   }));
   const lmx = Math.max(1, ...r.lugares.map((x) => x[1]));
   const lug = r.lugares.slice(0, 8).map(([l, n]) => { const i = h('i'); i.style.width = (100 * n) / lmx + '%'; return h('div', { class: 'fila-barra' }, h('span', {}, titulo(l)), h('b', {}, fmt(n)), h('div', { class: 'bar' }, i)); });
-  const doc = (ico, t, s, tipo) => {
+  const doc = (ico, t, s, tipo, extra) => {
     const b = h('button', { class: 'boton' }, ic('download', 18), 'Word');
     b.addEventListener('click', async () => {
       b.disabled = true; b.classList.add('cargando'); b.textContent = 'Armando…';
-      try { const w = await pedir({ tipo: 'word', doc: tipo, ent: E.ent.id, profs: [E.prof.id], anio: new Date().getFullYear() }); descargar(w.blob, w.nombre); b.textContent = 'Listo'; }
+      try { const w = await pedir({ tipo: 'word', doc: tipo, ent: E.ent.id, profs: [E.prof.id], anio: new Date().getFullYear(), mes: extra?.value }); descargar(w.blob, w.nombre); b.textContent = 'Listo'; }
       catch (e) { b.textContent = 'Reintentar'; error(e); }
       b.disabled = false; b.classList.remove('cargando');
     });
-    return h('div', { class: 'doc' }, h('div', { class: 'ico' }, ic(ico)), h('div', {}, h('b', {}, t), h('small', {}, s)), b);
+    return h('div', { class: 'doc' }, h('div', { class: 'ico' }, ic(ico)), h('div', {}, h('b', {}, t), h('small', {}, s), extra), b);
   };
+  const selMes = r.meses.length ? h('select', { class: 'chip mes', 'aria-label': 'Mes del informe' }, r.meses.map((m, k) => h('option', { value: m, selected: k === r.meses.length - 1 }, titulo(m)))) : null;
+  const pX = Math.round((100 * X) / (r.total || 1));
+  const aviso30 = pX >= 30
+    ? h('div', { class: 'aviso ok' }, ic('circle-check', 20), h('div', {}, h('b', {}, `Llevas ${pX} % de trabajo extramural. `), 'Superas la referencia del 30 % que piden muchos distritos para el informe final.'))
+    : h('div', { class: 'aviso ojo' }, ic('triangle-alert', 20), h('div', {}, h('b', {}, `Llevas ${pX} % de trabajo extramural. `), `Muchos distritos piden al menos 30 % en el informe final. Te faltan unas ${fmt(Math.ceil((0.3 * r.total - X) / 0.7))} atenciones extramurales para llegar, si sigues al mismo ritmo dentro del establecimiento. Revisa también que las visitas estén registradas como extramurales en el PRAS.`));
   cont.replaceChildren(h('div', { class: 'aparece' },
     h('p', { class: 'etiqueta' }, `${titulo(E.prof.nom)} · ${titulo(E.ent.nom)}`),
     h('h2', {}, r.meses.length ? `${titulo(r.meses[0])} – ${titulo(r.meses[r.meses.length - 1])}` : 'Sin atenciones'),
-    h('div', { class: 'kpis' }, kpi('v', r.total, 'atenciones'), kpi('', r.pacientes, 'pacientes'), kpi('', Math.round((100 * X) / r.total), `extramural (${fmt(X)})`, pctF), kpi('', Math.round((100 * P) / r.total), `prevención (${fmt(P)})`, pctF)),
+    h('div', { class: 'kpis' }, kpi('v', r.total, 'atenciones'), kpi('', r.pacientes, 'pacientes'), kpi('', Math.round((100 * X) / r.total), `extramural (${fmt(X)})`, pctF), kpi('', Math.round((100 * P) / r.total), `prevención (${fmt(P)})`, pctF)), aviso30,
     h('div', { class: 'panel' }, h('h3', {}, 'Atenciones por mes'), graf, h('div', { class: 'leyenda' }, h('span', { class: 'c1' }), 'Intramural', h('span', { class: 'c2' }), 'Extramural')),
     h('div', { class: 'panel' }, h('h3', {}, '¿Dónde atendiste?'), lug),
     r.topMorb.length ? h('div', { class: 'panel' }, h('h3', {}, 'Top 10 de morbilidad'), h('ol', { class: 'top' }, r.topMorb.map((x) => h('li', {}, desc(x.des || x.cie), ' · ', h('b', {}, x.n))))) : null,
     h('h2', {}, 'Tus documentos'),
     h('div', { class: 'docs' },
       doc('book-open-text', 'Informe final del año rural', 'Portada, producción, 8 tablas, gráficos, análisis, conclusiones', 'final'),
-      doc('footprints', 'Actividades extramurales', 'Por lugar y mes, con gráfico y análisis', 'extramural')),
+      doc('footprints', 'Actividades extramurales', 'Por lugar y mes, con gráfico y análisis', 'extramural'),
+      selMes ? doc('calendar-days', 'Informe mensual', 'El mes que elijas, comparado con el anterior', 'mensual', selMes) : null),
     asisBloque(),
     h('div', { class: 'aviso ojo' }, ic('file-pen-line', 20), h('div', {}, 'Lo resaltado en amarillo lo completas tú (promoción, logros, fotos). Revisa todo antes de firmar: tú respondes por tu informe.'))));
 }
@@ -100,14 +106,20 @@ function asisBloque() {
     b.addEventListener('click', () => { sel.has(p.id) ? sel.delete(p.id) : sel.add(p.id); b.classList.toggle('sel'); });
     return b;
   });
-  const btn = h('button', { class: 'boton grande' }, 'Descargar datos del ASIS (Word)');
-  btn.addEventListener('click', async () => {
-    if (!sel.size) return;
-    btn.disabled = true; btn.classList.add('cargando'); btn.textContent = 'Armando el ASIS…';
-    try { const w = await pedir({ tipo: 'word', doc: 'asis', ent: E.ent.id, profs: [...sel], anio: new Date().getFullYear(), pob: Number(pob.value) || 0 }); descargar(w.blob, w.nombre); btn.textContent = '¡Listo! Descargar otra vez'; }
-    catch (e) { btn.textContent = 'Reintentar'; error(e); }
-    btn.disabled = false; btn.classList.remove('cargando');
-  });
-  return h('details', { class: 'acordeon' }, h('summary', {}, h('span', { class: 'con-ic' }, ic('map', 20), 'Datos del ASIS (todo el equipo)')),
-    h('div', {}, h('p', { class: 'nota' }, 'Elige a los profesionales que entran en el ASIS de tu centro (toca para marcar o quitar):'), h('div', { class: 'lista' }, items), pob, btn));
+  const boton = (doc, txt, armando) => {
+    const btn = h('button', { class: 'boton grande' }, txt);
+    btn.addEventListener('click', async () => {
+      if (!sel.size) return;
+      btn.disabled = true; btn.classList.add('cargando'); btn.textContent = armando;
+      try { const w = await pedir({ tipo: 'word', doc, ent: E.ent.id, profs: [...sel], anio: new Date().getFullYear(), pob: Number(pob.value) || 0 }); descargar(w.blob, w.nombre); btn.textContent = txt.replace('Descargar', 'Listo · descargar otra vez'); }
+      catch (e) { btn.textContent = 'Reintentar'; error(e); }
+      btn.disabled = false; btn.classList.remove('cargando');
+    });
+    return btn;
+  };
+  return h('details', { class: 'acordeon' }, h('summary', {}, h('span', { class: 'con-ic' }, ic('map', 20), 'ASIS y sala situacional (todo el equipo)')),
+    h('div', {}, h('p', { class: 'nota' }, 'Elige a los profesionales de tu centro que entran (toca para marcar o quitar):'), h('div', { class: 'lista' }, items), pob,
+      boton('asis', 'Descargar datos del ASIS (Word)', 'Armando el ASIS…'),
+      boton('sala', 'Descargar sala situacional (Word)', 'Armando la sala situacional…'),
+      h('p', { class: 'nota' }, 'La sala situacional trae una lámina por hoja A4 (indicadores, pirámide, producción, enfermedades y vigilancia) para imprimir y pegar.')));
 }

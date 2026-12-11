@@ -43,7 +43,12 @@ export function calcular(d, filas) {
     m: filas.filter((i) => edad(i) === e && v('PCTE_SEXO', i) === 'Mujer').length }));
   const extra = filas.filter((i) => !intra(i));
   const i0 = filas[0];
+  const area = INDICADORES[PERFIL(v('PROF_ESP_ATE', i0)).k].map(([nombre, re, solo]) => {
+    const rr = filas.filter((i) => re.test(v('ATEMED_CIE10', i)) && (!solo || v('ATEMED_TIP_DIAG', i) === solo));
+    return { nombre, at: rr.length, pac: new Set(rr.map((i) => v('PCTE_IDE', i))).size };
+  }).filter((x) => x.at);
   return {
+    area, sinCie: filas.filter((i) => !v('ATEMED_CIE10', i)).length,
     total: filas.length, pacientes: new Set(filas.map((i) => v('PCTE_IDE', i))).size, meses,
     modalidad: [{ nombre: 'Intramural', datos: porMes(intra) }, { nombre: 'Extramural', datos: porMes((i) => !intra(i)) }],
     tipos, cron, lugares: porCat(lugar), grupos: porCat(grupo), sexoEdad,
@@ -98,10 +103,23 @@ export function tablaMeses(series, meses, primera, total) {
 
 export const PERFIL = (esp) => {
   const e = (esp || '').toLowerCase();
-  if (e.includes('odont')) return { prof: 'odontológica', area: 'salud bucal', titulo: 'Od.', serv: 'odontología' };
-  if (e.includes('enfer')) return { prof: 'de enfermería', area: 'cuidado de enfermería e inmunizaciones', titulo: 'Lcda./Lcdo.', serv: 'enfermería' };
-  if (e.includes('obst')) return { prof: 'obstétrica', area: 'salud sexual y reproductiva y control prenatal', titulo: 'Obst.', serv: 'obstetricia' };
-  return { prof: 'médica', area: 'atención médica integral', titulo: 'Md.', serv: 'medicina' };
+  if (e.includes('odont')) return { k: 'odo', prof: 'odontológica', area: 'salud bucal', titulo: 'Od.', serv: 'odontología' };
+  if (e.includes('enfer')) return { k: 'enf', prof: 'de enfermería', area: 'cuidado de enfermería e inmunizaciones', titulo: 'Lcda./Lcdo.', serv: 'enfermería' };
+  if (e.includes('obst')) return { k: 'obs', prof: 'obstétrica', area: 'salud sexual y reproductiva y control prenatal', titulo: 'Obst.', serv: 'obstetricia' };
+  return { k: 'med', prof: 'médica', area: 'atención médica integral', titulo: 'Md.', serv: 'medicina' };
+};
+
+// Indicadores propios de cada profesión, contados por código CIE-10 registrado: [nombre, patrón, solo de este tipo]
+const INDICADORES = {
+  med: [['Hipertensión arterial (HEARTS)', /^I1[0-5]/], ['Diabetes mellitus', /^E1[0-4]/], ['Infecciones respiratorias agudas', /^J(0[0-6]|1[0-8]|2[0-2])/],
+    ['Enfermedad diarreica aguda', /^A0[0-9]/], ['Parasitosis intestinal', /^(B6[5-9]|B7\d|B8[0-3])/], ['Anemia', /^D5[0-3]/], ['Desnutrición', /^E4[0-6]/],
+    ['Sobrepeso y obesidad', /^E66/], ['Control de niño sano', /^Z00[12]/], ['Control de embarazo', /^Z3[45]/], ['Planificación familiar', /^Z30/]],
+  enf: [['Vacunación', /^Z2[3-7]/], ['Control de niño sano', /^Z00[12]/], ['Control de salud del adulto', /^Z00[03-8]/], ['Tamizajes', /^Z1[0-3]/],
+    ['Control de embarazo', /^Z3[45]/], ['Curaciones y cuidado de heridas', /^Z48/], ['Seguimiento de crónicos (HTA y diabetes)', /^(I1[0-5]|E1[0-4])/]],
+  odo: [['Caries dental', /^K02/], ['Enfermedad de la pulpa', /^K04/], ['Gingivitis y enfermedad periodontal', /^K05/], ['Depósitos en los dientes (placa, cálculo)', /^K03/],
+    ['Otras enfermedades bucales', /^K(0[016-9]|1[0-4])/], ['Examen odontológico', /^Z012/], ['Medidas preventivas (flúor, sellantes y otras)', /^Z29/], ['Embarazadas atendidas', /^Z3[45]/]],
+  obs: [['Control prenatal', /^Z3[456]/], ['Control del puerperio', /^Z39/], ['Planificación familiar', /^Z30/], ['Tamizaje de cáncer cervicouterino', /^Z124/],
+    ['Complicaciones del embarazo', /^O/], ['Infecciones de transmisión sexual', /^(A5[0-9]|A6[0-4])/], ['Infección urinaria', /^N39/]],
 };
 
 /** Arma el Word del informe final. Devuelve un Blob .docx */
@@ -149,7 +167,7 @@ export async function informeFinal(R, opciones = {}) {
   kids.push(h2('4.1 Atenciones intramurales y extramurales'), T_(`Atenciones intramurales y extramurales por mes, ${per}`),
     tablaMeses(R.modalidad, R.meses, 'Modalidad', T), fuente(FUENTE), G_('Modalidad de atención'),
     img(await dona(600, 300, R.modalidad.map((s) => ({ nombre: s.nombre, valor: sum(s.datos) })), 'Modalidad de atención'), 520, 260), fuente(FUENTE),
-    p([neg('Análisis: '), `Durante el período se registraron ${n(T)} atenciones, de las cuales ${n(I)} (${pc(I, T)}) fueron intramurales y ${n(E)} (${pc(E, T)}) extramurales. El mes de mayor producción fue ${min(R.meses[mesMx])} (${n(totMes(mesMx))}) y el de menor, ${min(R.meses[mesMn])} (${n(totMes(mesMn))}). ${E > I ? 'Predomina el trabajo extramural, lo que refleja el acercamiento de los servicios a la comunidad mediante visitas domiciliarias, brigadas y actividades en instituciones.' : 'Predomina la atención en el establecimiento de salud, complementada con actividades extramurales en la comunidad.'}`]));
+    p([neg('Análisis: '), `Durante el período se registraron ${n(T)} atenciones, de las cuales ${n(I)} (${pc(I, T)}) fueron intramurales y ${n(E)} (${pc(E, T)}) extramurales. El mes de mayor producción fue ${min(R.meses[mesMx])} (${n(totMes(mesMx))}) y el de menor, ${min(R.meses[mesMn])} (${n(totMes(mesMn))}). ${E > I ? 'Predomina el trabajo extramural, lo que refleja el acercamiento de los servicios a la comunidad mediante visitas domiciliarias, brigadas y actividades en instituciones.' : 'Predomina la atención en el establecimiento de salud, complementada con actividades extramurales en la comunidad.'}${E / T >= 0.3 ? ` El trabajo extramural representa el ${pc(E, T)} de la producción, por encima de la referencia del 30 % de trabajo en la comunidad.` : ''}`]));
 
   const tp = Object.fromEntries(R.tipos.map((s) => [s.nombre, sum(s.datos)]));
   kids.push(h2('4.2 Prevención y morbilidad'), T_(`Atenciones por tipo y mes, ${per}`), tablaMeses(R.tipos, R.meses, 'Tipo', T), fuente(FUENTE),
@@ -196,6 +214,8 @@ export async function informeFinal(R, opciones = {}) {
       p([neg('Análisis: '), `Las actividades preventivas más frecuentes fueron ${lista(R.prev.slice(0, 3).map((x) => `${min(x.des)} (${n(x.t)})`))}, en concordancia con las estrategias de promoción y prevención del MSP en el área de ${P.area}.`]));
   }
 
+  if (R.area.length) kids.push(...seccionArea(R, P, T_, FUENTE, '4.8'));
+
   // 5. Extramurales
   kids.push(h1('5. Actividades extramurales'));
   if (R.extraLug.length) {
@@ -226,6 +246,52 @@ export async function informeFinal(R, opciones = {}) {
     new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun(tit(R.prof.esp))] }));
 
   return crearDoc(`Informe final año rural - ${nombre}`, `Informe final · Año de Salud Rural · ${ent}`, kids);
+}
+
+/** Indicadores propios de la profesión (tabla + análisis) */
+function seccionArea(R, P, T_, FUENTE, num) {
+  const A = R.area, T = R.total;
+  const extra = P.k === 'enf' && R.sinCie ? ` Además, se registraron ${n(R.sinCie)} procedimientos sin código CIE-10 (vacunas, signos vitales, curaciones y otros), propios del trabajo de enfermería.` : '';
+  return [h2(`${num} Indicadores de ${P.serv}`), T_(`Indicadores de ${P.serv} según diagnóstico registrado`),
+    tabla([['Indicador', 'Atenciones', 'Pacientes', '% del total'], ...A.map((x) => [x.nombre, n(x.at), n(x.pac), pc(x.at, T)])], [3.4, 1, 1, 1], ['h', ...A.map(() => 'd')]), fuente(FUENTE),
+    p([neg('Análisis: '), `En el área de ${P.area} destacan ${lista([...A].sort((a, b) => b.at - a.at).slice(0, 3).map((x) => `${min(x.nombre)} (${n(x.at)} atenciones a ${n(x.pac)} pacientes)`))}.${extra} Un mismo paciente puede aparecer en más de un indicador.`])];
+}
+
+/** Informe mensual de actividades: el mes elegido comparado con el anterior */
+export async function informeMensual(R, Rant, opciones = {}) {
+  const P = PERFIL(R.prof.esp), nombre = tit(R.prof.nom), { ent, dist } = cabecera(R, opciones.anio);
+  const mes = `${min(R.meses[0])} de ${opciones.anio || new Date().getFullYear()}`;
+  const FUENTE = `Fuente: Consolidado PRAS, ${mes}. Elaborado por: ${P.titulo} ${nombre}.`;
+  const T = R.total, I = sum(R.modalidad[0].datos), E = sum(R.modalidad[1].datos);
+  const tp = Object.fromEntries(R.tipos.map((s) => [s.nombre, sum(s.datos)]));
+  let nt = 0; const T_ = (t) => leyenda(`Tabla ${++nt}. ${t}`);
+  const kids = [new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 60 }, children: [new TextRun({ text: 'INFORME MENSUAL DE ACTIVIDADES', bold: true, size: 32, color: AZ })] }),
+    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 240 }, children: [new TextRun({ text: `Año de Salud Rural · ${mes}`, bold: true, size: 22, color: '404040' })] }),
+    tabla([['Profesional', `${P.titulo} ${nombre}`], ['Especialidad', tit(R.prof.esp)], ['Establecimiento', ent], ['Distrito', dist], ['Mes informado', mes]], [1.3, 2], ['s', 'd', 'd', 'd', 'd'])];
+
+  const cmp = (a, b) => (b == null ? '—' : b ? `${a >= b ? '+' : ''}${Math.round((100 * (a - b)) / b)} %` : '—');
+  const A = Rant ? { T: Rant.total, I: sum(Rant.modalidad[0].datos), E: sum(Rant.modalidad[1].datos), pac: Rant.pacientes, tp: Object.fromEntries(Rant.tipos.map((s) => [s.nombre, sum(s.datos)])) } : null;
+  const fila = (t, x, a) => [t, n(x), A ? n(a) : '—', A ? cmp(x, a) : '—'];
+  const ant = A ? min(Rant.meses[0]) : 'mes anterior';
+  const may = (s) => s[0].toUpperCase() + s.slice(1);
+  const filas = [['Indicador', may(mes.split(' ')[0]), may(ant), 'Variación'], fila('Atenciones', T, A?.T), fila('Pacientes únicos', R.pacientes, A?.pac), fila('Intramurales', I, A?.I), fila('Extramurales', E, A?.E),
+    ...['Prevención', 'Morbilidad', 'Procedimientos sin diagnóstico'].filter((k) => tp[k] || A?.tp[k]).map((k) => fila(k, tp[k] || 0, A?.tp[k] || 0))];
+  kids.push(h1('1. Producción del mes'), T_(`Producción de ${mes}${A ? ` comparada con ${ant}` : ''}`), tabla(filas, [2.4, 1, 1, 1], ['h', ...filas.slice(1).map(() => 'd')]), fuente(FUENTE),
+    p([neg('Análisis: '), `En ${mes} se registraron ${n(T)} atenciones a ${n(R.pacientes)} pacientes: ${n(I)} intramurales (${pc(I, T)}) y ${n(E)} extramurales (${pc(E, T)}).${A ? ` Frente a ${ant} (${n(A.T)} atenciones), la producción ${T > A.T ? 'aumentó' : T < A.T ? 'disminuyó' : 'se mantuvo'}${T !== A.T ? ` un ${Math.abs(Math.round((100 * (T - A.T)) / (A.T || 1)))} %` : ''}.` : ''}`]));
+
+  if (R.lugares.length > 1) kids.push(h1('2. Lugar de atención'), T_('Atenciones por lugar'),
+    tabla([['Lugar', 'Atenciones', '%'], ...R.lugares.map((s) => [s.nombre, n(sum(s.datos)), pc(sum(s.datos), T)]), ['TOTAL', n(T), '100 %']], [3.4, 1, 1], ['h', ...R.lugares.map(() => 'd'), 't']), fuente(FUENTE));
+  const top = (lst, t) => [T_(t), tabla([['Nº', 'CIE-10', 'Descripción', 'Total'], ...lst.slice(0, 5).map((x, k) => [k + 1, x.cie, x.des, n(x.t)])], [0.5, 0.9, 5, 0.9], ['h', ...lst.slice(0, 5).map(() => 'd')]), fuente(FUENTE)];
+  if (R.morb.length) kids.push(h1('3. Principales causas de morbilidad'), ...top(R.morb, 'Cinco principales causas de morbilidad del mes'),
+    p([neg('Análisis: '), `La principal causa de consulta por enfermedad fue ${min(R.morb[0].des)} (${n(R.morb[0].t)}).`]));
+  if (R.prev.length) kids.push(h1('4. Principales actividades de prevención'), ...top(R.prev, 'Cinco principales actividades de prevención del mes'));
+  if (R.area.length) kids.push(h1('5. Indicadores del área'), ...seccionArea(R, P, T_, FUENTE, '5.1').slice(1));
+  kids.push(h1('6. Otras actividades del mes'), p([amarillo('[Completa aquí: charlas, visitas, reuniones, capacitaciones, entregas de informes y novedades del mes.]')]),
+    h1('7. Novedades y requerimientos'), p([amarillo('[Completa aquí: faltantes de medicamentos o insumos, problemas de acceso, conectividad o seguridad, y lo que necesitas de tu jefe o del distrito.]')]),
+    new Paragraph({ spacing: { before: 900 }, alignment: AlignmentType.CENTER, children: [new TextRun('______________________________')] }),
+    new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `${P.titulo} ${nombre}`, bold: true })] }),
+    new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun(tit(R.prof.esp))] }));
+  return crearDoc(`Informe mensual ${mes} - ${nombre}`, `Informe mensual · ${mes} · ${ent}`, kids);
 }
 
 /** Documento A4 con la línea de diseño (Arial, títulos azules, encabezado y número de página) */

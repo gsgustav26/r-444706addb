@@ -11,7 +11,7 @@ export const TRAMITES = [
       { lista: ['Módulo de **inducción** aprobado.', '**Módulos virtuales** de capacitación aprobados.', 'Puntaje mínimo en la **evaluación de desempeño** (si no apruebas, repites el año).', '**Informe de culminación aprobado** por tu jefe inmediato.', '**Paz y salvo** de salida del sector público.', '**100 % de asistencia**, salvo excepciones justificadas y validadas por Salud Ocupacional.'], num: true, pasos: true },
       { t: 'Cómo se emite' },
       'El certificado sale por el **SGR** con código único y firma electrónica de la autoridad y de Talento Humano. Talento Humano de tu unidad revisa los requisitos.',
-      { aviso: 'Ojo: el plazo de «10 días del jefe para aprobar el informe» era de la **norma anterior (AM 5307)**. La norma vigente no lo trae.', tipo: 'ojo' },
+      { aviso: 'Ojo: el plazo de «10 días del jefe para aprobar el informe» era de una **norma antigua (AM 5307)**. La norma vigente (AM 00076-2025, que derogó el AM 00072-2022) no lo trae.', tipo: 'ojo' },
       { fuentes: [AM76, 'https://sgr.msp.gob.ec/sgr/login.jsf'] }] },
 
   { id: 'acess', ico: 'id-card', color: 'cielo', titulo: 'Registrar tu título en la ACESS', resumen: 'Habilitación profesional después del rural.',
@@ -22,13 +22,13 @@ export const TRAMITES = [
   { id: 'cambio', ico: 'repeat', color: 'lav', titulo: 'Cambio de plaza', resumen: 'Por salud, causa social o inseguridad.',
     cuerpo: [
       { lista: ['Pedido **por escrito** por órgano regular a la Dirección Distrital/Provincial (o Dirección Médica del hospital) con justificativos.', 'La **Comisión Técnica Zonal** analiza y preaprueba.', 'La **Comisión Técnica Nacional** resuelve. **Sin su resolución no hay cambio.**'], num: true, pasos: true },
-      { tabla: [['Causal', 'Qué adjuntar'], ['Salud', 'Certificados del MSP o IESS + informe del médico ocupacional'], ['Social', 'Informe de trabajo social (y visita domiciliaria si hace falta)'], ['Inseguridad / amenazas', 'Denuncia y respaldos; la Comisión Nacional resuelve casos de fuerza mayor (art. 38 e)']] },
+      { tabla: [['Causal', 'Qué adjuntar'], ['Salud', 'Certificados del MSP o IESS + informe del médico ocupacional'], ['Social', 'Informe de trabajo social (y visita domiciliaria si hace falta)'], ['Inseguridad / amenazas', 'No es una causal expresa del art. 25: se presenta como fuerza mayor, con denuncia y respaldos, y la resuelve la Comisión Nacional (art. 38 e)']] },
       { aviso: 'En 2023 el MSP aprobó cambios de plaza por riesgo o amenazas. Si estás en peligro, **primero tu seguridad: ECU 911**.', tipo: 'alerta' },
       { fuentes: [AM76] }] },
 
   { id: 'licencias', ico: 'calendar-days', color: 'sol', titulo: 'Vacaciones, permisos y licencias', resumen: 'Lo que dice la LOSEP para ti.',
     cuerpo: [
-      { tabla: [['Situación', 'Lo que te corresponde'], ['Vacaciones', '30 días pagados tras **11 meses** de servicio continuo (LOSEP art. 29)'], ['Enfermedad', 'Hasta 3 meses + otro igual para rehabilitación'], ['Maternidad', '12 semanas (+10 días si es múltiple)'], ['Paternidad', '15 días'],
+      { tabla: [['Situación', 'Lo que te corresponde'], ['Vacaciones', '30 días pagados tras **11 meses** de servicio continuo (LOSEP art. 29)'], ['Enfermedad', 'Hasta 3 meses + otro igual para rehabilitación'], ['Maternidad', '12 semanas (+10 días si es múltiple)'], ['Paternidad', '15 días (+5 con cesárea o parto múltiple; +8 si es prematuro)'],
         ['Hijo hospitalizado', '25 días'], ['Calamidad doméstica', 'Hasta 8 días (cónyuge, padres, hijos o siniestro); hasta 3 días otros parientes'], ['Matrimonio', '3 días'], ['Embarazo', 'El contrato ocasional se extiende hasta el fin de la lactancia (art. 58)']] },
       { aviso: 'El certificado exige **100 % de asistencia** salvo excepciones justificadas. Pregunta a Talento Humano cómo cuentan tus vacaciones **antes** de tomarlas y guarda todo por escrito.', tipo: 'ojo' },
       'Horas extra: solo si las autorizan **y se pagan** (LOSEP art. 114). No te pueden obligar a trabajarlas sin pago.',
@@ -44,17 +44,18 @@ export const TRAMITES = [
   { id: 'reglas', ico: 'scale', color: 'coral', titulo: 'Derechos, prohibiciones y sanciones', resumen: 'Lo que puedes, lo que no y qué pasa si renuncias.',
     cuerpo: [
       { t: 'Tus obligaciones (art. 21)' },
-      { lista: ['Integrar el EAIS, aprobar módulos virtuales, participar en el PLIS y la planificación.', 'Elaborar el **ASIS** y conformar el **Comité Local de Salud**.', 'Trabajo intersectorial y programas prioritarios.'] },
+      { lista: ['Integrar el EAIS, aprobar módulos virtuales, participar en el PLIS y la planificación.', 'Elaborar el **ASIS** e impulsar la conformación del **Comité Local de Salud**.', 'Trabajo intersectorial y programas prioritarios.'] },
       { t: 'Prohibido (art. 22)' },
-      { lista: ['Otro cargo público o privado y **ejercer de forma privada**.', 'Pedir dinero o dádivas; vender medicinas o insumos.', 'Alcohol o drogas en el trabajo; proselitismo o discriminación.', 'Usar el sello de la unidad fuera del MSP (recetas con tu número de cédula).'] },
+      { lista: ['Otro cargo público o privado y **ejercer de forma privada**.', 'Pedir dinero o dádivas; vender medicinas o insumos.', 'Alcohol o drogas en el trabajo; proselitismo o discriminación.', 'Usar equipos o medicinas de la unidad con fines de lucro; rotaciones o reemplazos en centros de privación de libertad, salvo excepción.'] },
+      { aviso: 'El **sello** que te dan es intransferible: no lo uses de forma personal ni en práctica privada (art. 6).', tipo: 'ojo' },
       { t: 'Renuncia y abandono' },
       { tabla: [['Caso', 'Consecuencia'], ['Renuncia (art. 45)', 'No eliges plaza por 2 convocatorias; luego te asignan'], ['Abandono: 3 días seguidos sin justificar (art. 46)', 'Fuera por 3 convocatorias; luego te asignan'], ['Información falsa (art. 19)', 'Cese + acciones legales; vuelves tras 2 períodos en el último grupo']] },
-      'Itinerancias: máximo **90 días término** al año en la misma unidad operativa. Reemplazos solo con aprobación de la Comisión Nacional.',
+      'Itinerancias: máximo **90 días término** en el año, solo en establecimientos rurales de tu misma Dirección Distrital (art. 23). Reemplazos: preaprueba la Comisión Zonal y aprueba la Nacional (art. 24).',
       { fuentes: [AM76] }] },
 
   { id: 'postulacion', ico: 'file-pen-line', color: 'cielo', titulo: 'Postulación y puntaje', resumen: 'Grupos, puntos y cronogramas 2026–2027.',
     cuerpo: [
-      { tabla: [['Condición', 'Puntos'], ['Discapacidad moderada / grave / muy grave', '3 / 5 / 7'], ['Sustituto directo de persona con discapacidad', '4'], ['Enfermedad catastrófica o rara', '4'], ['Embarazo', '4'],
+      { tabla: [['Condición', 'Puntos'], ['Discapacidad moderada / grave / muy grave', '3 / 5 / 7'], ['Sustituto directo de persona con discapacidad', '4'], ['Sustituto por solidaridad', '2'], ['Enfermedad catastrófica o rara (no suma si es la misma condición de la discapacidad)', '4'], ['Embarazo', '4'],
         ['Hijos 0–11 años / 12–17 años', '4 / 2'], ['Casado/a o unión de hecho', '1'], ['10 % mejor graduado (promoción actual)', '7'], ['5 % mejor puntaje EHEP (promoción actual)', '2']] },
       'Grupos: G1 ≥9 · G2 7–8 · G3 5–6 · G4 3–4 · G5 1–2 · G6 0.',
       { tabla: [['Período', 'Fechas clave'], ['Sept. 2026 – ago. 2027', 'Inicio 01-09-2026 · fin 31-08-2027'], ['Ene. – dic. 2027', 'Elección 10–15 dic. 2026 · firma 16–17 dic. · inicio 01-01-2027']] },

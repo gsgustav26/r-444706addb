@@ -13,7 +13,7 @@ export function mostrar(el) {
     articulo([
       { aviso: '**Los datos de tus pacientes nunca salen de tu aparato.** El consolidado se lee y los Word se arman dentro de tu celular o compu. La app tiene una regla de seguridad que le prohíbe al navegador enviar datos a internet.', tipo: 'ok' },
       '¿Quieres comprobarlo? Pon tu celular en **modo avión** después de abrir la app: todo sigue funcionando.',
-      'Lo único que la app guarda en tu aparato es tu lista de pendientes y tus preferencias (período del rural).',
+      'La app guarda en tu aparato, y solo ahí, tu lista de cierre, tus preferencias y lo que anotes en Mi respaldo (asistencia, pagos, hechos de seguridad y tus datos para los oficios). Nada de eso se envía a ningún lado.',
       { aviso: 'Las calculadoras y guías son **apoyo**: no reemplazan tu criterio clínico ni la norma oficial. Cada una muestra su fuente.', tipo: 'info' }]),
     h('p', { class: 'nota' }, 'ruri · prueba privada · contenido investigado el 11-12-2026')));
 }

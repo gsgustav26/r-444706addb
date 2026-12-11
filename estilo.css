@@ -201,6 +201,31 @@ details.acordeon > div { padding: 0 16px 14px; animation: entra .35s ease; }
 .check input { appearance: none; width: 24px; height: 24px; border-radius: 8px; border: 2px solid var(--linea); flex: none; display: grid; place-items: center; transition: all .2s; cursor: pointer; }
 .check input:checked { background: var(--menta); border-color: var(--menta); } .check input:checked::after { content: '✓'; color: #fff; font-weight: 800; font-size: 14px; }
 .check.hecho span { text-decoration: line-through; color: var(--suave); }
+.check { align-items: flex-start; } .check input { margin-top: 1px; }
+.check small { display: block; color: var(--suave); font-size: 13px; margin-top: 3px; line-height: 1.4; }
+.check.hecho small { text-decoration: none; }
+.check small a { color: var(--menta-o); font-weight: 700; padding: 6px 2px; }
+.check .letra { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; background: var(--menta-c); color: var(--menta-o); font-style: normal; font-weight: 800; font-size: 12px; margin-right: 8px; vertical-align: 1px; }
+.grupo-t { font-weight: 700; margin: 16px 0 8px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; align-items: baseline; }
+.grupo-t .cuenta { font-weight: 600; font-size: 13px; color: var(--menta-o); }
+.doc select.mes { display: block; margin-top: 8px; min-height: 44px; }
+.acordeon .boton.grande + .boton.grande { margin-top: 10px; }
+/* Mi respaldo */
+a.chip { text-decoration: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.campo textarea { width: 100%; padding: 13px 14px; border-radius: 14px; border: 1px solid var(--linea); background: var(--tarjeta); color: var(--tinta); font: inherit; resize: vertical; }
+.campo textarea:focus { outline: none; border-color: var(--menta); box-shadow: 0 0 0 4px var(--menta-c); }
+.campo { margin-bottom: 12px; }
+.fila-reg { flex-wrap: wrap; } .fila-reg > span { flex: 1 1 110px; min-width: 0; }
+.chips.pestanas { flex-wrap: wrap; overflow: visible; }
+.fila-reg .boton { padding: 10px 14px; border-radius: 14px; font-size: 14px; min-height: 44px; }
+.fila-reg select.chip { min-height: 44px; }
+.fila-reg.malo { border-color: var(--alerta); background: var(--coral-c); } .fila-reg.bien { border-color: var(--menta); }
+.quitar { border: 0; background: transparent; color: var(--suave); font-size: 24px; width: 48px; height: 48px; border-radius: 12px; cursor: pointer; flex: none; }
+.quitar:hover { background: var(--coral-c); color: var(--alerta); }
+.mini-check { display: flex; align-items: center; gap: 8px; font-size: 13px; min-height: 44px; cursor: pointer; }
+.mini-check input { width: 22px; height: 22px; accent-color: var(--menta); }
+.boton.alerta { background: var(--alerta); text-decoration: none; margin-bottom: 14px; } .boton.alerta:hover { background: #B91C1C; }
+.vista > .aviso.info:last-child { margin-top: 24px; }
 
 /* ---------- acceso de prueba ---------- */
 .puerta { min-height: 80vh; display: grid; place-items: center; text-align: center; }

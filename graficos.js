@@ -66,3 +66,19 @@ export async function barrasH(w, items, tit, total) {
   });
   return [await png(c), h];
 }
+
+/** Pirámide de atenciones por sexo y edad. grupos: [{edad, h, m}] de menor a mayor edad */
+export async function piramide(w, grupos, tit) {
+  const fila = 30, h = 76 + grupos.length * fila; const [c, x] = lienzo(w, h); titulo(x, w, tit);
+  const cx = w / 2, eti = 78, aw = (w - eti) / 2 - 60, mx = Math.max(1, ...grupos.flatMap((g) => [g.h, g.m]));
+  [...grupos].reverse().forEach((g, k) => {
+    const y = 40 + k * fila + fila / 2, bh = (aw * g.h) / mx, bm = (aw * g.m) / mx;
+    x.fillStyle = PAL.az; x.fillRect(cx - eti / 2 - bh, y - 10, bh, 20);
+    x.fillStyle = PAL.orm; x.fillRect(cx + eti / 2, y - 10, bm, 20);
+    fuente(x, 10, true); x.fillStyle = PAL.txt; x.textAlign = 'center'; x.fillText(g.edad.replace(' años', ''), cx, y);
+    fuente(x, 10); x.textAlign = 'right'; x.fillText(fmt(g.h), cx - eti / 2 - bh - 5, y);
+    x.textAlign = 'left'; x.fillText(fmt(g.m), cx + eti / 2 + bm + 5, y);
+  });
+  leyenda(x, w, h - 16, ['Hombres', 'Mujeres']);
+  return png(c);
+}

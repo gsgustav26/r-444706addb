@@ -9,6 +9,7 @@ const RUTAS = {
   calculadoras: () => import('./vistas/calculadoras.js'),
   tramites: () => import('./vistas/tramites.js'),
   ayuda: () => import('./vistas/ayuda.js'),
+  respaldo: () => import('./vistas/respaldo.js'),
 };
 const vista = document.getElementById('vista'), nav = document.getElementById('nav');
 
