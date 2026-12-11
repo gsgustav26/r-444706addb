@@ -1,4 +1,12 @@
 // Utilidades de pantalla compartidas por todas las secciones.
+import { ICONOS } from './iconos.js';
+/** Ícono Lucide como SVG (24 px, trazo 2, color del texto). */
+export function ic(nombre, tam = 22) {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  for (const [k, v] of Object.entries({ viewBox: '0 0 24 24', width: tam, height: tam, fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true', class: 'ic' })) s.setAttribute(k, v);
+  s.innerHTML = ICONOS[nombre] || ICONOS['info']; return s;
+}
+const ICO_AVISO = { info: 'info', ok: 'circle-check', ojo: 'triangle-alert', alerta: 'octagon-alert' };
 /** Crea un elemento: h('div', {class:'x', onclick}, hijos...). Texto siempre seguro (sin HTML). */
 export function h(tag, attrs = {}, ...hijos) {
   const e = document.createElement(tag);
@@ -28,8 +36,7 @@ export function leer(k, def = null) {
   try { const v = localStorage.getItem('ruri:' + k); if (v == null) return def; try { return JSON.parse(v); } catch { return v; } } catch { return def; }
 }
 export const fmt = (n) => Number(n).toLocaleString('es-EC');
-export const titulo = (s) => (s || '').toLowerCase().replace(/(^|\s)\S/g, (l) => l.toUpperCase())
-  .replace(/\b(De|Del|La|Las|Los|Y|En|Al|Por|Con)\b/g, (w) => w.toLowerCase()).replace(/\bCnh\b/g, 'CNH').replace(/^\S/, (l) => l.toUpperCase());
+export { tit as titulo, desc } from './texto.js';
 /** Cuenta hacia arriba un número (animación suave) */
 export function contar(el, fin, ms = 900, fmtFn = fmt) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = fmtFn(fin); return; }
@@ -44,7 +51,7 @@ export function articulo(piezas) {
     if (typeof p === 'string') a.append(h('p', {}, rico(p)));
     else if (p.t) a.append(h('h3', {}, p.t));
     else if (p.lista) a.append(h(p.num ? 'ol' : 'ul', { class: p.pasos ? 'pasos' : '' }, p.lista.map((x) => h('li', {}, rico(x)))));
-    else if (p.aviso) a.append(h('div', { class: 'aviso ' + (p.tipo || 'info') }, h('span', {}, p.ico || 'ℹ️'), h('div', {}, rico(p.aviso))));
+    else if (p.aviso) a.append(h('div', { class: 'aviso ' + (p.tipo || 'info') }, ic(ICO_AVISO[p.tipo || 'info'], 20), h('div', {}, rico(p.aviso))));
     else if (p.tabla) a.append(h('div', { class: 'tabla-scroll' }, h('table', { class: 'tabla-c' },
       h('thead', {}, h('tr', {}, p.tabla[0].map((c) => h('th', {}, c)))), h('tbody', {}, p.tabla.slice(1).map((f) => h('tr', {}, f.map((c) => h('td', {}, rico(String(c))))))))));
     else if (p.acordeon) a.append(...p.acordeon.map(([tt, cuerpo]) => h('details', { class: 'acordeon' }, h('summary', {}, tt), h('div', {}, articulo(cuerpo)))));

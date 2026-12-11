@@ -6,8 +6,8 @@ const SN = [['No', 0], ['Sí', 1]];
 const FREC4 = [['Nunca', 0], ['Varios días', 1], ['Más de la mitad de los días', 2], ['Casi todos los días', 3]];
 
 export const CATEGORIAS = [
-  { id: 'materno', nom: 'Materno', ico: '🤰' }, { id: 'nino', nom: 'Niñez', ico: '👶' }, { id: 'adulto', nom: 'Adulto', ico: '🩺' },
-  { id: 'mental', nom: 'Salud mental', ico: '🧠' }, { id: 'urgencias', nom: 'Urgencias', ico: '🚑' }, { id: 'odonto', nom: 'Odontología', ico: '🦷' },
+  { id: 'materno', nom: 'Materno', ico: 'heart' }, { id: 'nino', nom: 'Niñez', ico: 'baby' }, { id: 'adulto', nom: 'Adulto', ico: 'stethoscope' },
+  { id: 'mental', nom: 'Salud mental', ico: 'brain' }, { id: 'urgencias', nom: 'Urgencias', ico: 'ambulance' }, { id: 'odonto', nom: 'Odontología', ico: 'smile' },
 ];
 
 export const CALCULADORAS = [
@@ -153,56 +153,37 @@ export const CALCULADORAS = [
       return N({ valor: Math.round(tfg), unidad: 'mL/min/1,73 m²', texto: `Estadio KDIGO **${e[0]}**.${cg ? ` Cockcroft-Gault: ${Math.round(cg)} mL/min.` : ''}`, nivel: e[1], pos: Math.max(0, Math.min(1, 1 - tfg / 120)) });
     }, nota: 'No usar en embarazo, falla renal aguda ni extremos de masa muscular. Cockcroft-Gault sobreestima en obesos.' },
 
-  { id: 'barthel', cat: 'adulto', titulo: 'Barthel', sub: 'Actividades básicas de la vida diaria', tipo: 'puntaje', fuente: 'Mahoney y Barthel 1965; interpretación de Shah 1989',
-    items: [{ pre: 'Comer', ops: [['Independiente', 10], ['Necesita ayuda', 5], ['Dependiente', 0]] }, { pre: 'Bañarse', ops: [['Independiente', 5], ['Dependiente', 0]] },
-      { pre: 'Aseo personal', ops: [['Independiente', 5], ['Dependiente', 0]] }, { pre: 'Vestirse', ops: [['Independiente', 10], ['Necesita ayuda', 5], ['Dependiente', 0]] },
-      { pre: 'Control de heces', ops: [['Continente', 10], ['Accidente ocasional', 5], ['Incontinente', 0]] }, { pre: 'Control de orina', ops: [['Continente', 10], ['Accidente ocasional', 5], ['Incontinente', 0]] },
-      { pre: 'Uso del retrete', ops: [['Independiente', 10], ['Necesita ayuda', 5], ['Dependiente', 0]] }, { pre: 'Trasladarse (silla/cama)', ops: [['Independiente', 15], ['Mínima ayuda', 10], ['Gran ayuda', 5], ['Dependiente', 0]] },
-      { pre: 'Deambular', ops: [['Independiente 50 m', 15], ['Con ayuda', 10], ['En silla de ruedas', 5], ['Inmóvil', 0]] }, { pre: 'Subir escaleras', ops: [['Independiente', 10], ['Necesita ayuda', 5], ['Incapaz', 0]] }],
-    interpretar: (t) => { const c = t === 100 ? ['Independiente', 'ok'] : t >= 91 ? ['Dependencia leve', 'ok'] : t >= 61 ? ['Dependencia moderada', 'ojo'] : t >= 21 ? ['Dependencia grave', 'alerta'] : ['Dependencia total', 'alerta'];
-      return N({ valor: t, texto: `**${c[0]}.**`, nivel: c[1], pos: 1 - t / 100 }); } },
-
-  { id: 'lawton', cat: 'adulto', titulo: 'Lawton-Brody', sub: 'Actividades instrumentales', tipo: 'puntaje', fuente: 'Lawton y Brody, Gerontologist 1969;9:179',
-    items: ['Usa el teléfono', 'Hace compras', 'Prepara la comida', 'Cuida la casa', 'Lava la ropa', 'Usa transporte', 'Maneja su medicación', 'Maneja su dinero'].map((p) => ({ pre: `¿${p} solo/a?`, ops: [['Sí', 1], ['No', 0]] })),
-    interpretar: (t) => N({ valor: `${t}/8`, texto: 'Más puntaje = más independencia. No tiene puntos de corte oficiales; compara en el tiempo.', nivel: t >= 6 ? 'ok' : t >= 3 ? 'ojo' : 'alerta', pos: 1 - t / 8 }) },
-
+  { id: 'barthel', cat: 'adulto', titulo: 'Barthel', sub: 'Interpreta el puntaje de actividades básicas', tipo: 'formula', fuente: 'Mahoney y Barthel 1965; interpretación de Shah 1989',
+    campos: [{ id: 'tot', label: 'Puntaje total obtenido (0–100)', tipo: 'num', min: 0, max: 100 }],
+    calcular: (v) => { const t = v.tot; if (t == null || t < 0 || t > 100) return null; const c = t === 100 ? ['Independiente', 'ok'] : t >= 91 ? ['Dependencia leve', 'ok'] : t >= 61 ? ['Dependencia moderada', 'ojo'] : t >= 21 ? ['Dependencia grave', 'alerta'] : ['Dependencia total', 'alerta']; return { valor: t, texto: `**${c[0]}.**`, nivel: c[1], pos: 1 - t / 100 }; },
+    nota: 'Aplica la escala oficial en papel y escribe aquí el total. Por derechos de autor, la app no reproduce las preguntas.' },
+  { id: 'lawton', cat: 'adulto', titulo: 'Lawton-Brody', sub: 'Interpreta el puntaje de actividades instrumentales', tipo: 'formula', fuente: 'Lawton y Brody, Gerontologist 1969;9:179',
+    campos: [{ id: 'tot', label: 'Puntaje total obtenido (0–8)', tipo: 'num', min: 0, max: 8 }],
+    calcular: (v) => { const t = v.tot; if (t == null || t < 0 || t > 8) return null; return { valor: `${t}/8`, texto: 'Más puntaje = más independencia. No tiene puntos de corte oficiales; compara en el tiempo.', nivel: t >= 6 ? 'ok' : t >= 3 ? 'ojo' : 'alerta', pos: 1 - t / 8 }; },
+    nota: 'Aplica la escala oficial en papel y escribe aquí el total. Por derechos de autor, la app no reproduce las preguntas.' },
   // ---------------- SALUD MENTAL ----------------
-  { id: 'phq9', cat: 'mental', titulo: 'PHQ-9', sub: 'Tamizaje de depresión', tipo: 'puntaje', fuente: 'Kroenke et al., J Gen Intern Med 2001;16:606',
+  { id: 'phq9', cat: 'mental', titulo: 'PHQ-9', sub: 'Tamizaje de depresión', tipo: 'puntaje', fuente: 'Kroenke et al., J Gen Intern Med 2001;16:606 · PHQ-9 © Pfizer Inc., uso libre sin permiso',
     intro: 'En las últimas 2 semanas, ¿con qué frecuencia le han molestado estos problemas?',
     items: ['Poco interés o placer en hacer las cosas', 'Sentirse decaído/a, deprimido/a o sin esperanza', 'Problemas para dormir o dormir demasiado', 'Sentirse cansado/a o con poca energía', 'Poco apetito o comer en exceso',
       'Sentirse mal consigo mismo/a, fracasado/a o que ha decepcionado a su familia', 'Dificultad para concentrarse', 'Moverse o hablar muy lento, o estar muy inquieto/a', 'Pensar que estaría mejor muerto/a o en hacerse daño'].map((p) => ({ pre: p, ops: FREC4 })),
     interpretar: (t, pts) => { const c = t <= 4 ? ['Mínima', 'ok'] : t <= 9 ? ['Leve', 'ojo'] : t <= 14 ? ['Moderada', 'ojo'] : t <= 19 ? ['Moderadamente grave', 'alerta'] : ['Grave', 'alerta'];
       return N({ valor: t, texto: `Depresión **${c[0].toLowerCase()}**.${pts[8] > 0 ? ' ⚠️ **El ítem 9 es positivo: evalúa riesgo suicida de inmediato.**' : ''}`, nivel: pts[8] > 0 ? 'alerta' : c[1], pos: t / 27 }); } },
 
-  { id: 'gad7', cat: 'mental', titulo: 'GAD-7', sub: 'Tamizaje de ansiedad', tipo: 'puntaje', fuente: 'Spitzer et al., Arch Intern Med 2006;166:1092', intro: 'En las últimas 2 semanas, ¿con qué frecuencia…?',
+  { id: 'gad7', cat: 'mental', titulo: 'GAD-7', sub: 'Tamizaje de ansiedad', tipo: 'puntaje', fuente: 'Spitzer et al., Arch Intern Med 2006;166:1092 · GAD-7 © Pfizer Inc., uso libre sin permiso', intro: 'En las últimas 2 semanas, ¿con qué frecuencia…?',
     items: ['Se ha sentido nervioso/a, ansioso/a o muy alterado/a', 'No ha podido dejar de preocuparse', 'Se ha preocupado demasiado por diferentes cosas', 'Ha tenido dificultad para relajarse', 'Ha estado tan inquieto/a que le cuesta quedarse quieto/a', 'Se ha molestado o irritado fácilmente', 'Ha sentido miedo de que algo terrible pueda pasar'].map((p) => ({ pre: p, ops: FREC4 })),
     interpretar: (t) => { const c = t < 5 ? ['mínima', 'ok'] : t < 10 ? ['leve', 'ojo'] : t < 15 ? ['moderada', 'alerta'] : ['grave', 'alerta'];
       return N({ valor: t, texto: `Ansiedad **${c[0]}**.${t >= 10 ? ' Puntaje ≥10: justifica evaluación clínica.' : ''}`, nivel: c[1], pos: t / 21 }); } },
 
-  { id: 'auditc', cat: 'mental', titulo: 'AUDIT-C', sub: 'Consumo de riesgo de alcohol', tipo: 'puntaje', fuente: 'Bush et al., Arch Intern Med 1998;158:1789',
-    items: [{ pre: 'Sexo', ops: [['Mujer', 0], ['Hombre', 0]], sexo: true }, { pre: '¿Con qué frecuencia toma alcohol?', ops: [['Nunca', 0], ['Una vez al mes o menos', 1], ['2–4 veces al mes', 2], ['2–3 veces por semana', 3], ['4 o más veces por semana', 4]] },
-      { pre: '¿Cuántas bebidas toma en un día típico?', ops: [['1–2', 0], ['3–4', 1], ['5–6', 2], ['7–9', 3], ['10 o más', 4]] }, { pre: '¿Con qué frecuencia toma 6 o más bebidas en una ocasión?', ops: [['Nunca', 0], ['Menos de una vez al mes', 1], ['Mensualmente', 2], ['Semanalmente', 3], ['A diario o casi a diario', 4]] }],
-    interpretar: (t, pts, sel) => { const hombre = sel[0] === 1, pos = hombre ? t >= 4 : t >= 3;
-      return N({ valor: t, texto: pos ? `**Positivo** (corte ${hombre ? '≥4 en hombres' : '≥3 en mujeres'}): aplicar AUDIT completo e intervención breve.` : 'Negativo.', nivel: pos ? 'alerta' : 'ok', pos: t / 12 }); } },
-
-  { id: 'epds', cat: 'mental', titulo: 'Escala de Edimburgo', sub: 'Depresión posparto (EPDS)', tipo: 'puntaje', fuente: 'Cox et al., Br J Psychiatry 1987;150:782', intro: 'En los últimos 7 días…',
-    items: [
-      { pre: 'He podido reír y ver el lado bueno de las cosas', ops: [['Tanto como siempre', 0], ['No tanto ahora', 1], ['Mucho menos', 2], ['No, nada', 3]] },
-      { pre: 'He mirado el futuro con placer', ops: [['Tanto como siempre', 0], ['Algo menos de lo que solía', 1], ['Mucho menos', 2], ['Casi nada', 3]] },
-      { pre: 'Me he culpado sin necesidad cuando las cosas salían mal', ops: [['Sí, la mayoría de las veces', 3], ['Sí, algunas veces', 2], ['No muy a menudo', 1], ['No, nunca', 0]] },
-      { pre: 'He estado ansiosa y preocupada sin motivo', ops: [['No, para nada', 0], ['Casi nada', 1], ['Sí, a veces', 2], ['Sí, a menudo', 3]] },
-      { pre: 'He sentido miedo o pánico sin motivo', ops: [['Sí, bastante', 3], ['Sí, a veces', 2], ['No, no mucho', 1], ['No, nada', 0]] },
-      { pre: 'Las cosas me oprimen o agobian', ops: [['Sí, la mayor parte de las veces', 3], ['Sí, a veces', 2], ['No, casi nunca', 1], ['No, nada', 0]] },
-      { pre: 'Me he sentido tan infeliz que he tenido dificultad para dormir', ops: [['Sí, la mayoría de las veces', 3], ['Sí, a veces', 2], ['No muy a menudo', 1], ['No, nada', 0]] },
-      { pre: 'Me he sentido triste y desgraciada', ops: [['Sí, casi siempre', 3], ['Sí, bastante a menudo', 2], ['No muy a menudo', 1], ['No, nada', 0]] },
-      { pre: 'He sido tan infeliz que he estado llorando', ops: [['Sí, casi siempre', 3], ['Sí, bastante a menudo', 2], ['Solo en ocasiones', 1], ['No, nunca', 0]] },
-      { pre: 'He pensado en hacerme daño a mí misma', ops: [['Sí, bastante a menudo', 3], ['A veces', 2], ['Casi nunca', 1], ['No, nunca', 0]] }],
-    interpretar: (t, pts) => { const auto = pts[9] > 0;
-      return N({ valor: t, texto: `${t >= 13 ? '**Probable depresión** (≥13).' : t >= 10 ? '**Posible depresión** (≥10, corte sensible).' : 'Por debajo del corte.'}${auto ? ' ⚠️ **Ítem 10 positivo: evaluación urgente del riesgo de autolesión.**' : ''}`, nivel: auto || t >= 13 ? 'alerta' : t >= 10 ? 'ojo' : 'ok', pos: t / 30 }); },
-    nota: 'Hay validaciones en español con otros puntos de corte; aquí se usan los del artículo original.' },
-
+  { id: 'auditc', cat: 'mental', titulo: 'AUDIT-C', sub: 'Interpreta el puntaje de consumo de alcohol', tipo: 'formula', fuente: 'Bush et al., Arch Intern Med 1998;158:1789 (AUDIT © OMS)',
+    campos: [{ id: 'tot', label: 'Puntaje total obtenido (0–12)', tipo: 'num', min: 0, max: 12 }, { id: 'sexo', label: 'Sexo', tipo: 'sel', ops: [['M', 'Mujer'], ['H', 'Hombre']] }],
+    calcular: (v) => { const t = v.tot; if (t == null || t < 0 || t > 12) return null; if (!v.sexo) return null; const hombre = v.sexo === 'H', pos = hombre ? t >= 4 : t >= 3; return { valor: t, texto: pos ? `**Positivo** (corte ${hombre ? '≥4 en hombres' : '≥3 en mujeres'}): aplicar AUDIT completo e intervención breve.` : 'Negativo.', nivel: pos ? 'alerta' : 'ok', pos: t / 12 }; },
+    nota: 'Aplica la escala oficial en papel y escribe aquí el total. Por derechos de autor, la app no reproduce las preguntas.' },
+  { id: 'epds', cat: 'mental', titulo: 'Escala de Edimburgo', sub: 'Interpreta el puntaje de depresión posparto (EPDS)', tipo: 'formula', fuente: 'Cox et al., Br J Psychiatry 1987;150:782 (© Royal College of Psychiatrists)',
+    campos: [{ id: 'tot', label: 'Puntaje total obtenido (0–30)', tipo: 'num', min: 0, max: 30 }, { id: 'item10', label: '¿La pregunta sobre hacerse daño tuvo cualquier respuesta distinta de «nunca»?', tipo: 'sel', ops: [['no', 'No'], ['si', 'Sí']] }],
+    calcular: (v) => { const t = v.tot; if (t == null || t < 0 || t > 30) return null; const auto = v.item10 === 'si'; return { valor: t, texto: `${t >= 13 ? '**Probable depresión** (≥13).' : t >= 10 ? '**Posible depresión** (≥10, corte sensible).' : 'Por debajo del corte.'}${auto ? ' ⚠️ **Pregunta de autolesión positiva: evaluación urgente.**' : ''}`, nivel: auto || t >= 13 ? 'alerta' : t >= 10 ? 'ojo' : 'ok', pos: t / 30 }; },
+    nota: 'Aplica la escala oficial en papel y escribe aquí el total. Por derechos de autor, la app no reproduce las preguntas. Hay validaciones en español con otros puntos de corte; aquí se usan los del artículo original.' },
   // ---------------- URGENCIAS ----------------
-  { id: 'glasgow', cat: 'urgencias', titulo: 'Glasgow', sub: 'Nivel de conciencia', tipo: 'puntaje', fuente: 'Teasdale y Jennett, Lancet 1974',
+  { id: 'glasgow', cat: 'urgencias', titulo: 'Glasgow', sub: 'Nivel de conciencia', tipo: 'puntaje', fuente: 'Teasdale y Jennett, Lancet 1974 · Escala © Universidad de Glasgow (uso clínico libre)',
     items: [{ pre: 'Apertura ocular', ops: [['Espontánea', 4], ['A la voz', 3], ['Al dolor', 2], ['Ninguna', 1]] }, { pre: 'Respuesta verbal', ops: [['Orientada', 5], ['Confusa', 4], ['Palabras inapropiadas', 3], ['Sonidos incomprensibles', 2], ['Ninguna', 1]] },
       { pre: 'Respuesta motora', ops: [['Obedece órdenes', 6], ['Localiza el dolor', 5], ['Retira al dolor', 4], ['Flexión anormal', 3], ['Extensión', 2], ['Ninguna', 1]] }],
     interpretar: (t) => t >= 13 ? N({ valor: t, texto: 'Leve (13–15).', nivel: 'ok', pos: (15 - t) / 12 }) : t >= 9 ? N({ valor: t, texto: 'Moderado (9–12).', nivel: 'ojo', pos: (15 - t) / 12 }) : N({ valor: t, texto: '**Grave (≤8):** proteger vía aérea y referir.', nivel: 'alerta', pos: (15 - t) / 12 }) },

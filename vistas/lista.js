@@ -1,13 +1,13 @@
 // Patrón compartido: lista con buscador y filtros, y vista de detalle (guías y trámites).
-import { h, articulo } from '../ui.js';
+import { h, articulo, ic } from '../ui.js';
 
 export function listaDetalle(el, args, { ruta, etiqueta, titulo, sub, datos, filtros }) {
   const id = args[0];
   if (id) {
     const d = datos.find((x) => x.id === id);
     if (!d) { location.hash = '#/' + ruta; return; }
-    el.append(h('a', { class: 'volver', href: '#/' + ruta }, '← ' + titulo.join('')),
-      h('div', { class: 'aparece' }, h('p', { class: 'etiqueta' }, etiqueta), h('h2', {}, d.ico + ' ' + d.titulo), h('p', { class: 'sub' }, d.resumen), articulo(d.cuerpo)));
+    el.append(h('a', { class: 'volver', href: '#/' + ruta }, '← Volver'),
+      h('div', { class: 'aparece' }, h('p', { class: 'etiqueta' }, etiqueta), h('h2', { class: 'con-ic' }, h('span', { class: `ico-t c-${d.color || 'menta'}` }, ic(d.ico, 24)), d.titulo), h('p', { class: 'sub' }, d.resumen), articulo(d.cuerpo)));
     return;
   }
   let filtro = 'todas', texto = '';
@@ -17,7 +17,7 @@ export function listaDetalle(el, args, { ruta, etiqueta, titulo, sub, datos, fil
     const vis = datos.filter((d) => (filtro === 'todas' || (d.tags || []).includes(filtro)) &&
       (!t || (d.titulo + ' ' + d.resumen + ' ' + JSON.stringify(d.cuerpo)).toLowerCase().includes(t)));
     rej.classList.remove('aparece'); void rej.offsetWidth; rej.classList.add('aparece');
-    rej.replaceChildren(...vis.map((d) => h('a', { class: `acceso c-${d.color || 'menta'}`, href: `#/${ruta}/${d.id}` }, h('div', { class: 'ico' }, d.ico), h('b', {}, d.titulo), h('small', {}, d.resumen))));
+    rej.replaceChildren(...vis.map((d) => h('a', { class: `acceso c-${d.color || 'menta'}`, href: `#/${ruta}/${d.id}` }, h('div', { class: 'ico' }, ic(d.ico)), h('b', {}, d.titulo), h('small', {}, d.resumen))));
     if (!vis.length) rej.append(h('p', { class: 'nota' }, 'Nada por aquí. Prueba con otra palabra.'));
   };
   const chips = filtros ? h('div', { class: 'chips' }, ['todas', ...filtros].map((f) => {

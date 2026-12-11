@@ -1,5 +1,5 @@
 // Informes: subir el consolidado, elegir centro y profesional, ver números gratis y descargar los Word.
-import { h, fmt, titulo, contar } from '../ui.js';
+import { h, fmt, titulo, desc, contar, ic } from '../ui.js';
 import { estado as E, pedir, descargar } from '../motor.js';
 
 let raiz;
@@ -12,12 +12,12 @@ function pintar() {
   return resumen();
 }
 const volver = (txt, fn) => h('button', { class: 'volver', onclick: fn }, '← ' + txt);
-function error(e) { raiz.append(h('div', { class: 'error' }, '😕 ' + (e.message || e))); }
+function error(e) { raiz.append(h('div', { class: 'error' }, 'No se pudo: ' + (e.message || e))); }
 
 function subir() {
   const inp = h('input', { type: 'file', accept: '.xlsx', hidden: true });
   const prog = h('i'), txt = h('p', { class: 'sub' }, '');
-  const zona = h('label', { class: 'subir' }, h('div', { class: 'ico' }, '📤'), h('b', {}, 'Sube tu consolidado PRAS (.xlsx)'), h('small', { class: 'nota' }, 'El archivo del distrito, tal como te lo mandan. Hasta 300 MB.'), inp);
+  const zona = h('label', { class: 'subir' }, h('div', { class: 'ico' }, ic('upload', 40)), h('b', {}, 'Sube tu consolidado PRAS (.xlsx)'), h('small', { class: 'nota' }, 'El archivo del distrito, tal como te lo mandan. Hasta 300 MB.'), inp);
   const cargando = h('div', { class: 'oculto' }, h('h2', {}, 'Leyendo tu consolidado…'), h('div', { class: 'progreso' }, prog), txt, h('p', { class: 'nota' }, 'En el celular puede tardar unos minutos. No cierres la app.'));
   inp.addEventListener('change', async () => {
     const f = inp.files[0]; if (!f) return;
@@ -30,9 +30,9 @@ function subir() {
   raiz.append(h('div', { class: 'aparece' }, h('p', { class: 'etiqueta' }, 'informes'), h('h1', {}, 'Tus informes, ', h('em', {}, 'en minutos.')),
     h('p', { class: 'sub' }, 'Informe final, actividades extramurales y datos del ASIS en Word, con tablas, gráficos y análisis.'), zona, cargando,
     h('ul', { class: 'confianza' },
-      h('li', {}, '🔒', h('span', {}, h('b', {}, 'Se procesa en tu aparato. '), 'Nada se sube a internet.')),
-      h('li', {}, '✈️', h('span', {}, h('b', {}, 'Pruébalo en modo avión: '), 'funciona igual.')),
-      h('li', {}, '👀', h('span', {}, h('b', {}, 'Ves tus números gratis. '), 'Revisa todo antes de descargar.')))));
+      h('li', {}, ic('lock', 20), h('span', {}, h('b', {}, 'Se procesa en tu aparato. '), 'Nada se sube a internet.')),
+      h('li', {}, ic('plane', 20), h('span', {}, h('b', {}, 'Pruébalo en modo avión: '), 'funciona igual.')),
+      h('li', {}, ic('eye', 20), h('span', {}, h('b', {}, 'Ves tus números gratis. '), 'Revisa todo antes de descargar.')))));
 }
 
 function centros() {
@@ -68,14 +68,14 @@ async function resumen() {
   const lmx = Math.max(1, ...r.lugares.map((x) => x[1]));
   const lug = r.lugares.slice(0, 8).map(([l, n]) => { const i = h('i'); i.style.width = (100 * n) / lmx + '%'; return h('div', { class: 'fila-barra' }, h('span', {}, titulo(l)), h('b', {}, fmt(n)), h('div', { class: 'bar' }, i)); });
   const doc = (ico, t, s, tipo) => {
-    const b = h('button', { class: 'boton' }, 'Word ↓');
+    const b = h('button', { class: 'boton' }, ic('download', 18), 'Word');
     b.addEventListener('click', async () => {
       b.disabled = true; b.classList.add('cargando'); b.textContent = 'Armando…';
-      try { const w = await pedir({ tipo: 'word', doc: tipo, ent: E.ent.id, profs: [E.prof.id], anio: new Date().getFullYear() }); descargar(w.blob, w.nombre); b.textContent = '¡Listo! ✓'; }
+      try { const w = await pedir({ tipo: 'word', doc: tipo, ent: E.ent.id, profs: [E.prof.id], anio: new Date().getFullYear() }); descargar(w.blob, w.nombre); b.textContent = 'Listo'; }
       catch (e) { b.textContent = 'Reintentar'; error(e); }
       b.disabled = false; b.classList.remove('cargando');
     });
-    return h('div', { class: 'doc' }, h('div', { class: 'ico' }, ico), h('div', {}, h('b', {}, t), h('small', {}, s)), b);
+    return h('div', { class: 'doc' }, h('div', { class: 'ico' }, ic(ico)), h('div', {}, h('b', {}, t), h('small', {}, s)), b);
   };
   cont.replaceChildren(h('div', { class: 'aparece' },
     h('p', { class: 'etiqueta' }, `${titulo(E.prof.nom)} · ${titulo(E.ent.nom)}`),
@@ -83,13 +83,13 @@ async function resumen() {
     h('div', { class: 'kpis' }, kpi('v', r.total, 'atenciones'), kpi('', r.pacientes, 'pacientes'), kpi('', Math.round((100 * X) / r.total), `extramural (${fmt(X)})`, pctF), kpi('', Math.round((100 * P) / r.total), `prevención (${fmt(P)})`, pctF)),
     h('div', { class: 'panel' }, h('h3', {}, 'Atenciones por mes'), graf, h('div', { class: 'leyenda' }, h('span', { class: 'c1' }), 'Intramural', h('span', { class: 'c2' }), 'Extramural')),
     h('div', { class: 'panel' }, h('h3', {}, '¿Dónde atendiste?'), lug),
-    r.topMorb.length ? h('div', { class: 'panel' }, h('h3', {}, 'Top 10 de morbilidad'), h('ol', { class: 'top' }, r.topMorb.map((x) => h('li', {}, titulo(x.des || x.cie), ' · ', h('b', {}, x.n))))) : null,
+    r.topMorb.length ? h('div', { class: 'panel' }, h('h3', {}, 'Top 10 de morbilidad'), h('ol', { class: 'top' }, r.topMorb.map((x) => h('li', {}, desc(x.des || x.cie), ' · ', h('b', {}, x.n))))) : null,
     h('h2', {}, 'Tus documentos'),
     h('div', { class: 'docs' },
-      doc('📘', 'Informe final del año rural', 'Portada, producción, 8 tablas, gráficos, análisis, conclusiones', 'final'),
-      doc('🚶', 'Actividades extramurales', 'Por lugar y mes, con gráfico y análisis', 'extramural')),
+      doc('book-open-text', 'Informe final del año rural', 'Portada, producción, 8 tablas, gráficos, análisis, conclusiones', 'final'),
+      doc('footprints', 'Actividades extramurales', 'Por lugar y mes, con gráfico y análisis', 'extramural')),
     asisBloque(),
-    h('div', { class: 'aviso ojo' }, h('span', {}, '✍️'), h('div', {}, 'Lo resaltado en amarillo lo completas tú (promoción, logros, fotos). Revisa todo antes de firmar: tú respondes por tu informe.'))));
+    h('div', { class: 'aviso ojo' }, ic('file-pen-line', 20), h('div', {}, 'Lo resaltado en amarillo lo completas tú (promoción, logros, fotos). Revisa todo antes de firmar: tú respondes por tu informe.'))));
 }
 
 function asisBloque() {
@@ -108,6 +108,6 @@ function asisBloque() {
     catch (e) { btn.textContent = 'Reintentar'; error(e); }
     btn.disabled = false; btn.classList.remove('cargando');
   });
-  return h('details', { class: 'acordeon' }, h('summary', {}, '🗺️ Datos del ASIS (todo el equipo)'),
+  return h('details', { class: 'acordeon' }, h('summary', {}, h('span', { class: 'con-ic' }, ic('map', 20), 'Datos del ASIS (todo el equipo)')),
     h('div', {}, h('p', { class: 'nota' }, 'Elige a los profesionales que entran en el ASIS de tu centro (toca para marcar o quitar):'), h('div', { class: 'lista' }, items), pob, btn));
 }

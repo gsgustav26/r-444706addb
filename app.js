@@ -1,5 +1,6 @@
 // ruri · navegación entre secciones, acceso de prueba y utilidades de pantalla.
-import { h, guardar, leer } from './ui.js';
+import { h, guardar, leer, ic } from './ui.js';
+document.querySelectorAll('[data-ic]').forEach((e) => e.replaceChildren(ic(e.dataset.ic, e.tagName === 'B' ? 22 : 16)));
 
 const RUTAS = {
   inicio: () => import('./vistas/inicio.js'),
@@ -22,7 +23,7 @@ async function puerta() {
   await new Promise((listo) => {
     const inp = h('input', { class: 'buscador', placeholder: 'CÓDIGO', autocomplete: 'off', 'aria-label': 'Código de acceso' });
     const caja = h('div', { class: 'caja aparece' },
-      h('div', { class: 'logo' }, h('i', {}, '✚'), h('span', {}, 'ruri')),
+      h('div', { class: 'logo' }, h('i', {}, ic('heart-pulse', 18)), h('span', {}, 'ruri')),
       h('h2', {}, 'Acceso de prueba'), h('p', { class: 'sub' }, 'La app está en pruebas privadas. Escribe tu código.'), inp,
       h('button', { class: 'boton grande', onclick: probar }, 'Entrar'));
     async function probar() {

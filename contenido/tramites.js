@@ -4,44 +4,44 @@ const AM76 = 'https://www.salud.gob.ec/wp-content/uploads/2026/07/AC-00076-2025-
 const LOSEP = 'https://gadbulan.gob.ec/azuay/wp-content/uploads/2026/02/Ley-Organica-de-Servicio-Publico-LOSEP-03-octubre-2025.pdf';
 
 export const TRAMITES = [
-  { id: 'cierre', ico: '🎓', color: 'menta', titulo: 'Cerrar tu rural y sacar el certificado', resumen: 'Los 6 requisitos y el plazo de 30 días.',
+  { id: 'cierre', ico: 'graduation-cap', color: 'menta', titulo: 'Cerrar tu rural y sacar el certificado', resumen: 'Los 6 requisitos y el plazo de 30 días.',
     cuerpo: [
-      { aviso: 'Si a los **30 días término** de terminado el año tu documentación sigue incompleta, **repites el año rural** y eliges plaza en el último grupo (AM 00076-2025, art. 29).', tipo: 'alerta', ico: '⏳' },
+      { aviso: 'Si a los **30 días término** de terminado el año tu documentación sigue incompleta, **repites el año rural** y eliges plaza en el último grupo (AM 00076-2025, art. 29).', tipo: 'alerta' },
       { t: 'Requisitos del certificado (art. 29)' },
       { lista: ['Módulo de **inducción** aprobado.', '**Módulos virtuales** de capacitación aprobados.', 'Puntaje mínimo en la **evaluación de desempeño** (si no apruebas, repites el año).', '**Informe de culminación aprobado** por tu jefe inmediato.', '**Paz y salvo** de salida del sector público.', '**100 % de asistencia**, salvo excepciones justificadas y validadas por Salud Ocupacional.'], num: true, pasos: true },
       { t: 'Cómo se emite' },
       'El certificado sale por el **SGR** con código único y firma electrónica de la autoridad y de Talento Humano. Talento Humano de tu unidad revisa los requisitos.',
-      { aviso: 'Ojo: el plazo de «10 días del jefe para aprobar el informe» era de la **norma anterior (AM 5307)**. La norma vigente no lo trae.', tipo: 'ojo', ico: '⚠️' },
+      { aviso: 'Ojo: el plazo de «10 días del jefe para aprobar el informe» era de la **norma anterior (AM 5307)**. La norma vigente no lo trae.', tipo: 'ojo' },
       { fuentes: [AM76, 'https://sgr.msp.gob.ec/sgr/login.jsf'] }] },
 
-  { id: 'acess', ico: '🪪', color: 'cielo', titulo: 'Registrar tu título en la ACESS', resumen: 'Habilitación profesional después del rural.',
+  { id: 'acess', ico: 'id-card', color: 'cielo', titulo: 'Registrar tu título en la ACESS', resumen: 'Habilitación profesional después del rural.',
     cuerpo: [
       { lista: ['Entra a **saccs.acess.gob.ec** (en línea).', 'Ten listo: título registrado, **certificado de cumplimiento del año rural** y EHEP si corresponde.', 'Paga **$18,12** + comisión (Banco Pacífico o Place to Pay).', 'Dudas: registrodetitulo@acess.gob.ec · (02) 383-4006 ext. 1712 / 1705.'], num: true, pasos: true },
       { fuentes: ['https://www.gob.ec/acess/tramites/emision-certificado-registro-titulos-profesionales-salud-nacionales-extranjeros', 'https://saccs.acess.gob.ec/publico/talentohumano/login/'] }] },
 
-  { id: 'cambio', ico: '🔁', color: 'lav', titulo: 'Cambio de plaza', resumen: 'Por salud, causa social o inseguridad.',
+  { id: 'cambio', ico: 'repeat', color: 'lav', titulo: 'Cambio de plaza', resumen: 'Por salud, causa social o inseguridad.',
     cuerpo: [
       { lista: ['Pedido **por escrito** por órgano regular a la Dirección Distrital/Provincial (o Dirección Médica del hospital) con justificativos.', 'La **Comisión Técnica Zonal** analiza y preaprueba.', 'La **Comisión Técnica Nacional** resuelve. **Sin su resolución no hay cambio.**'], num: true, pasos: true },
       { tabla: [['Causal', 'Qué adjuntar'], ['Salud', 'Certificados del MSP o IESS + informe del médico ocupacional'], ['Social', 'Informe de trabajo social (y visita domiciliaria si hace falta)'], ['Inseguridad / amenazas', 'Denuncia y respaldos; la Comisión Nacional resuelve casos de fuerza mayor (art. 38 e)']] },
-      { aviso: 'En 2023 el MSP aprobó cambios de plaza por riesgo o amenazas. Si estás en peligro, **primero tu seguridad: ECU 911**.', tipo: 'alerta', ico: '🚨' },
+      { aviso: 'En 2023 el MSP aprobó cambios de plaza por riesgo o amenazas. Si estás en peligro, **primero tu seguridad: ECU 911**.', tipo: 'alerta' },
       { fuentes: [AM76] }] },
 
-  { id: 'licencias', ico: '🗓️', color: 'sol', titulo: 'Vacaciones, permisos y licencias', resumen: 'Lo que dice la LOSEP para ti.',
+  { id: 'licencias', ico: 'calendar-days', color: 'sol', titulo: 'Vacaciones, permisos y licencias', resumen: 'Lo que dice la LOSEP para ti.',
     cuerpo: [
       { tabla: [['Situación', 'Lo que te corresponde'], ['Vacaciones', '30 días pagados tras **11 meses** de servicio continuo (LOSEP art. 29)'], ['Enfermedad', 'Hasta 3 meses + otro igual para rehabilitación'], ['Maternidad', '12 semanas (+10 días si es múltiple)'], ['Paternidad', '15 días'],
         ['Hijo hospitalizado', '25 días'], ['Calamidad doméstica', 'Hasta 8 días (cónyuge, padres, hijos o siniestro); hasta 3 días otros parientes'], ['Matrimonio', '3 días'], ['Embarazo', 'El contrato ocasional se extiende hasta el fin de la lactancia (art. 58)']] },
-      { aviso: 'El certificado exige **100 % de asistencia** salvo excepciones justificadas. Pregunta a Talento Humano cómo cuentan tus vacaciones **antes** de tomarlas y guarda todo por escrito.', tipo: 'ojo', ico: '⚠️' },
+      { aviso: 'El certificado exige **100 % de asistencia** salvo excepciones justificadas. Pregunta a Talento Humano cómo cuentan tus vacaciones **antes** de tomarlas y guarda todo por escrito.', tipo: 'ojo' },
       'Horas extra: solo si las autorizan **y se pagan** (LOSEP art. 114). No te pueden obligar a trabajarlas sin pago.',
       { fuentes: [LOSEP, AM76] }] },
 
-  { id: 'sueldo', ico: '💵', color: 'menta', titulo: 'Sueldo, décimos y bonos', resumen: 'Cuánto ganas y a quién reclamar.',
+  { id: 'sueldo', ico: 'wallet', color: 'menta', titulo: 'Sueldo, décimos y bonos', resumen: 'Cuánto ganas y a quién reclamar.',
     cuerpo: [
       { tabla: [['Profesión', 'Sueldo mensual 2026 (RMU)'], ['Medicina rural', '$986'], ['Odontología rural', '$986'], ['Enfermería rural', '$901'], ['Obstetricia rural', '$901']] },
-      { aviso: 'Dato de una sola fuente periodística basada en la base de remuneraciones del MSP (enero 2026). Confírmalo en tu rol de pagos.', tipo: 'ojo', ico: '⚠️' },
+      { aviso: 'Dato de una sola fuente periodística basada en la base de remuneraciones del MSP (enero 2026). Confírmalo en tu rol de pagos.', tipo: 'ojo' },
       { lista: ['**Décimo tercero:** 1/12 de lo ganado; mensual o acumulado (hasta el 20 de diciembre) si lo pides por escrito.', '**Décimo cuarto:** 1 salario básico al año; mensual salvo pedido escrito.', '**Fondos de reserva:** desde el mes 13, así que con 12 meses normalmente no se generan.', '**Bono geográfico:** la LOSEP lo permite en lugares de difícil acceso; no hay monto vigente publicado para rurales del MSP.', 'Pagos atrasados: reclama a **Talento Humano** de tu unidad o Dirección Provincial; luego al Ministerio del Trabajo.'] },
       { fuentes: ['https://www.eldiario.ec/ecuador/los-medicos-en-ecuador-tienen-un-salario-minimo-de-986-y-maximo-de-casi-6-mil-dolares-17062026/', LOSEP] }] },
 
-  { id: 'reglas', ico: '📜', color: 'coral', titulo: 'Derechos, prohibiciones y sanciones', resumen: 'Lo que puedes, lo que no y qué pasa si renuncias.',
+  { id: 'reglas', ico: 'scale', color: 'coral', titulo: 'Derechos, prohibiciones y sanciones', resumen: 'Lo que puedes, lo que no y qué pasa si renuncias.',
     cuerpo: [
       { t: 'Tus obligaciones (art. 21)' },
       { lista: ['Integrar el EAIS, aprobar módulos virtuales, participar en el PLIS y la planificación.', 'Elaborar el **ASIS** y conformar el **Comité Local de Salud**.', 'Trabajo intersectorial y programas prioritarios.'] },
@@ -52,7 +52,7 @@ export const TRAMITES = [
       'Itinerancias: máximo **90 días término** al año en la misma unidad operativa. Reemplazos solo con aprobación de la Comisión Nacional.',
       { fuentes: [AM76] }] },
 
-  { id: 'postulacion', ico: '📝', color: 'cielo', titulo: 'Postulación y puntaje', resumen: 'Grupos, puntos y cronogramas 2026–2027.',
+  { id: 'postulacion', ico: 'file-pen-line', color: 'cielo', titulo: 'Postulación y puntaje', resumen: 'Grupos, puntos y cronogramas 2026–2027.',
     cuerpo: [
       { tabla: [['Condición', 'Puntos'], ['Discapacidad moderada / grave / muy grave', '3 / 5 / 7'], ['Sustituto directo de persona con discapacidad', '4'], ['Enfermedad catastrófica o rara', '4'], ['Embarazo', '4'],
         ['Hijos 0–11 años / 12–17 años', '4 / 2'], ['Casado/a o unión de hecho', '1'], ['10 % mejor graduado (promoción actual)', '7'], ['5 % mejor puntaje EHEP (promoción actual)', '2']] },
@@ -61,8 +61,8 @@ export const TRAMITES = [
       { aviso: 'El trámite es **gratuito y 100 % en línea** en el SGR. Soporte: sorteo.rurales@mspsalud.gob.ec · (02) 381-4400 ext. 2113.', tipo: 'info' },
       { fuentes: ['https://www.salud.gob.ec/wp-content/uploads/2026/10/convocatoria_enero_-_diciembre_2027.pdf', 'https://www.salud.gob.ec/wp-content/uploads/2026/07/CONVOCATORIA-SEPTIEMBRE-2026-AGOSTO-2027.pdf'] }] },
 
-  { id: 'guardar', ico: '🗃️', color: 'lav', titulo: 'Documentos que debes guardar', resumen: 'Tu carpeta de respaldo para el cierre.',
+  { id: 'guardar', ico: 'archive', color: 'lav', titulo: 'Documentos que debes guardar', resumen: 'Tu carpeta de respaldo para el cierre.',
     cuerpo: [
       { lista: ['Certificado de aceptación de plaza firmado.', 'Contrato ocasional.', 'Certificados de inducción y de cada módulo virtual.', 'Copia de cada informe entregado **con su recibido**.', 'Evaluación de desempeño.', 'Certificados médicos y oficios de permisos, licencias o cambio de plaza.', 'Roles de pago.', 'Paz y salvo.', 'Certificado del SGR y comprobante de la ACESS.'] },
-      { aviso: 'Tip: guárdalos en PDF en una carpeta de tu celular **y** en la nube. Al cierre te los pueden pedir todos.', tipo: 'ok', ico: '💡' }] },
+      { aviso: 'Tip: guárdalos en PDF en una carpeta de tu celular **y** en la nube. Al cierre te los pueden pedir todos.', tipo: 'ok' }] },
 ];

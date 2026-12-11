@@ -1,5 +1,5 @@
 // Calculadoras: lista por categoría y vista de cálculo en vivo con medidor animado.
-import { h, rico } from '../ui.js';
+import { h, rico, ic } from '../ui.js';
 import { CALCULADORAS, CATEGORIAS } from '../contenido/calculadoras.js';
 
 export function mostrar(el, args) { args[0] ? detalle(el, args[0]) : lista(el); }
@@ -14,10 +14,10 @@ function lista(el) {
     rej.classList.remove('aparece'); void rej.offsetWidth; rej.classList.add('aparece');
     rej.replaceChildren(...vis.map((c) => { const k = CATEGORIAS.find((x) => x.id === c.cat);
       return h('a', { class: `acceso c-${{ materno: 'lav', nino: 'menta', adulto: 'cielo', mental: 'lav', urgencias: 'coral', odonto: 'sol' }[c.cat]}`, href: '#/calculadoras/' + c.id },
-        h('div', { class: 'ico' }, k.ico), h('b', {}, c.titulo + (c.destacada ? ' ⭐' : '')), h('small', {}, c.sub)); }));
+        h('div', { class: 'ico' }, ic(k.ico)), h('b', {}, c.titulo, c.destacada ? h('span', { class: 'estrella', title: 'Más usada' }, ic('star', 14)) : null), h('small', {}, c.sub)); }));
   };
-  const chips = h('div', { class: 'chips' }, [{ id: 'todas', nom: 'Todas', ico: '✨' }, ...CATEGORIAS].map((k) => {
-    const b = h('button', { class: 'chip' + (k.id === cat ? ' activo' : '') }, `${k.ico} ${k.nom}`);
+  const chips = h('div', { class: 'chips' }, [{ id: 'todas', nom: 'Todas', ico: 'sparkles' }, ...CATEGORIAS].map((k) => {
+    const b = h('button', { class: 'chip' + (k.id === cat ? ' activo' : '') }, ic(k.ico, 16), k.nom);
     b.addEventListener('click', () => { cat = k.id; chips.querySelectorAll('.chip').forEach((x) => x.classList.toggle('activo', x === b)); pint(); });
     return b;
   }));
@@ -67,7 +67,7 @@ function detalle(el, id) {
   el.append(h('a', { class: 'volver', href: '#/calculadoras' }, '← Calculadoras'),
     h('div', { class: 'aparece' }, h('p', { class: 'etiqueta' }, CATEGORIAS.find((k) => k.id === c.cat).nom), h('h2', {}, c.titulo), h('p', { class: 'sub' }, c.sub),
       h('div', { class: 'panel' }, form), res,
-      c.nota ? h('div', { class: 'aviso ojo' }, h('span', {}, '⚠️'), h('div', {}, rico(c.nota))) : null,
+      c.nota ? h('div', { class: 'aviso ojo' }, ic('triangle-alert', 20), h('div', {}, rico(c.nota))) : null,
       h('div', { class: 'fuentes' }, 'Fuente: ', c.url ? h('a', { href: c.url, target: '_blank', rel: 'noopener' }, c.fuente) : c.fuente),
       h('p', { class: 'nota' }, 'Apoyo a la decisión clínica: no reemplaza tu criterio ni la norma oficial.')));
   calcular();

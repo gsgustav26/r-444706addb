@@ -1,5 +1,5 @@
 // Inicio: cuenta regresiva del rural, lista de cierre y accesos rápidos.
-import { h, guardar, leer, contar } from '../ui.js';
+import { h, guardar, leer, contar, ic } from '../ui.js';
 
 const TIPS = [
   'Toma la presión a **toda** persona que llega, sea cual sea el motivo (HEARTS).',
@@ -36,21 +36,21 @@ export function mostrar(el) {
     cb.addEventListener('change', () => { const s = new Set(leer('checklist', [])); cb.checked ? s.add(i) : s.delete(i); guardar('checklist', [...s]); fila.classList.toggle('hecho', cb.checked); });
     return fila;
   }));
-  const acc = (href, ico, color, t, s) => h('a', { class: `acceso c-${color}`, href }, h('div', { class: 'ico' }, ico), h('b', {}, t), h('small', {}, s));
+  const acc = (href, ico, color, t, s) => h('a', { class: `acceso c-${color}`, href }, h('div', { class: 'ico' }, ic(ico)), h('b', {}, t), h('small', {}, s));
   const tip = TIPS[new Date().getDate() % TIPS.length];
   el.append(h('div', { class: 'aparece' },
     h('p', { class: 'etiqueta' }, 'tu año rural'),
-    h('h1', {}, 'Hola, ', h('em', {}, 'rural'), ' ✨'),
-    h('div', { class: 'hero' }, h('p', {}, faltan ? 'te faltan' : '¡terminaste tu año rural!'), num, h('h2', {}, faltan ? 'días para terminar' : 'Ahora a cerrar trámites 🎓'),
+    h('h1', {}, 'Hola, ', h('em', {}, 'rural.')),
+    h('div', { class: 'hero' }, h('p', {}, faltan ? 'te faltan' : 'terminaste tu año rural'), num, h('h2', {}, faltan ? 'días para terminar' : 'Ahora a cerrar trámites'),
       h('div', { class: 'barra-av' }, barra), h('p', { class: 'nota' }, `${Math.round((100 * pas) / total)} % del año · ${p.ini.toLocaleDateString('es-EC')} → ${p.fin.toLocaleDateString('es-EC')}`)),
     h('div', { class: 'chips' }, selC, selA),
     h('div', { class: 'rejilla' },
-      acc('#/informes', '📄', 'menta', 'Mis informes', 'Sube tu consolidado y baja tus Word'),
-      acc('#/calculadoras', '🧮', 'lav', 'Calculadoras', 'Score MAMÁ, Hb, FINDRISC, dosis…'),
-      acc('#/guias', '📚', 'cielo', 'Guías MSP', 'Vacunas 2026, prenatal, HEARTS…'),
-      acc('#/tramites', '🗂️', 'sol', 'Trámites', 'Cierre, ACESS, licencias, sueldo'),
-      acc('#/ayuda', '💬', 'coral', 'Ayuda', 'Inseguridad, estrés, pagos')),
-    h('div', { class: 'aviso ok' }, h('span', {}, '💡'), h('div', {}, h('b', {}, 'Tip del día: '), ...tipRico(tip))),
+      acc('#/informes', 'file-text', 'menta', 'Mis informes', 'Sube tu consolidado y baja tus Word'),
+      acc('#/calculadoras', 'calculator', 'lav', 'Calculadoras', 'Score MAMÁ, Hb, FINDRISC, dosis…'),
+      acc('#/guias', 'book-open', 'cielo', 'Guías MSP', 'Vacunas 2026, prenatal, HEARTS…'),
+      acc('#/tramites', 'folder-check', 'sol', 'Trámites', 'Cierre, ACESS, licencias, sueldo'),
+      acc('#/ayuda', 'life-buoy', 'coral', 'Ayuda', 'Inseguridad, estrés, pagos')),
+    h('div', { class: 'aviso ok' }, ic('lightbulb', 20), h('div', {}, h('b', {}, 'Tip del día: '), ...tipRico(tip))),
     h('div', { class: 'panel' }, h('h3', {}, 'Mi lista para cerrar el rural'), lista, h('p', { class: 'nota' }, 'Se guarda solo en este aparato.'))));
   contar(num, faltan, 1100, (x) => String(x));
   requestAnimationFrame(() => setTimeout(() => (barra.style.width = `${(100 * pas) / total}%`), 150));
