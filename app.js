@@ -12,7 +12,7 @@ const RUTAS = {
 const vista = document.getElementById('vista'), nav = document.getElementById('nav');
 
 // ---- Acceso de prueba (solo mientras la app está en pruebas privadas) ----
-const HUELLA = '2289c1c343fd37d0a13f0b53a3e6897f'; // SHA-256 (16 bytes) del código
+const HUELLA = 'adffa66add7e7d68055cb0ef78284690'; // SHA-256 (16 bytes) del código
 async function huella(t) {
   const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t.trim().toUpperCase()));
   return [...new Uint8Array(b)].slice(0, 16).map((x) => x.toString(16).padStart(2, '0')).join('');
