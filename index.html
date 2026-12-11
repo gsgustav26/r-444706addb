@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Privacidad: el navegador NO puede enviar datos a ningún lado (connect-src 'none'). Todo se procesa en el aparato. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; manifest-src 'self'">
+<meta name="theme-color" content="#14B8A6">
+<meta name="description" content="Tu año rural, full fácil: informes en Word desde el consolidado PRAS, guías del MSP, calculadoras y trámites.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icono-192.png">
+<title>ruri · tu rural, full fácil</title>
+<link rel="stylesheet" href="estilo.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="barra">
+  <a class="logo" href="#/inicio"><i>✚</i><span>ruri</span></a>
+  <div class="candado" title="Todo se procesa en tu aparato; nada se sube a internet">🔒 tus datos no salen de aquí</div>
+</header>
+<main id="vista"></main>
+<nav class="nav oculto" id="nav">
+  <a href="#/inicio" data-r="inicio"><b>🏠</b>Inicio</a>
+  <a href="#/informes" data-r="informes"><b>📄</b>Informes</a>
+  <a href="#/guias" data-r="guias"><b>📚</b>Guías</a>
+  <a href="#/calculadoras" data-r="calculadoras"><b>🧮</b>Calcular</a>
+  <a href="#/tramites" data-r="tramites"><b>🗂️</b>Trámites</a>
+  <a href="#/ayuda" data-r="ayuda"><b>💬</b>Ayuda</a>
+</nav>
+</body>
+</html>

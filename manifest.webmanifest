@@ -1,0 +1,17 @@
+{
+  "name": "ruri · tu rural, full fácil",
+  "short_name": "ruri",
+  "description": "Informes del año rural en Word desde el consolidado PRAS, guías del MSP, calculadoras y trámites. Todo en tu aparato.",
+  "lang": "es-EC",
+  "start_url": "./#/inicio",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F3FAF8",
+  "theme_color": "#14B8A6",
+  "icons": [
+    { "src": "icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icono-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icono.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

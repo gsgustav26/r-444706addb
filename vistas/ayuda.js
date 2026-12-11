@@ -1,0 +1,19 @@
+// Ayuda: líneas de emergencia, problemas comunes del rural y privacidad.
+import { h, articulo } from '../ui.js';
+import { LINEAS, PROBLEMAS } from '../contenido/ayuda.js';
+
+export function mostrar(el) {
+  el.append(h('div', { class: 'aparece' },
+    h('p', { class: 'etiqueta' }, 'ayuda'), h('h1', {}, 'No estás ', h('em', {}, 'sola/o.')),
+    h('p', { class: 'sub' }, 'Lo que más les pasa a los rurales y qué hacer, con canales oficiales.'),
+    h('div', { class: 'rejilla' }, LINEAS.map((l) => h('a', { class: 'acceso c-coral', href: 'tel:' + l.num }, h('div', { class: 'ico' }, l.ico), h('b', {}, `${l.nom} · ${l.num.length > 4 ? '' : l.num}`), h('small', {}, l.det)))),
+    h('h2', {}, '¿Qué te está pasando?'),
+    ...PROBLEMAS.map((p) => h('details', { class: 'acordeon' }, h('summary', {}, `${p.ico} ${p.titulo}`), h('div', {}, articulo(p.cuerpo)))),
+    h('h2', {}, 'Tu privacidad'),
+    articulo([
+      { aviso: '**Los datos de tus pacientes nunca salen de tu aparato.** El consolidado se lee y los Word se arman dentro de tu celular o compu. La app tiene una regla de seguridad que le prohíbe al navegador enviar datos a internet.', tipo: 'ok', ico: '🔒' },
+      '¿Quieres comprobarlo? Pon tu celular en **modo avión** después de abrir la app: todo sigue funcionando.',
+      'Lo único que la app guarda en tu aparato es tu lista de pendientes y tus preferencias (período del rural).',
+      { aviso: 'Las calculadoras y guías son **apoyo**: no reemplazan tu criterio clínico ni la norma oficial. Cada una muestra su fuente.', tipo: 'info' }]),
+    h('p', { class: 'nota' }, 'ruri · prueba privada · contenido investigado el 11-12-2026')));
+}
